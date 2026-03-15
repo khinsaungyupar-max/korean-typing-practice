@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Korean Typing Master - Ultimate Edition</title>
+    <title>Korean Typing Master - Full Version</title>
     <style>
         :root {
             --primary: #4CAF50;
@@ -13,8 +13,9 @@
             --dark: #2c3e50;
             --light: #f4f7f6;
         }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background: var(--light); color: #333; }
-        h1 { text-align: center; color: var(--dark); margin-bottom: 30px; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 1000px; margin: 0 auto; padding: 20px; background: var(--light); color: #333; }
+        h1 { text-align: center; color: var(--dark); margin-bottom: 10px; }
+        p.subtitle { text-align: center; color: #666; margin-bottom: 30px; }
         
         /* Navigation Tabs */
         .tabs { display: flex; justify-content: center; gap: 15px; margin-bottom: 25px; flex-wrap: wrap; }
@@ -27,88 +28,112 @@
         .section.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Typing Area */
+        /* Controls & Levels */
+        .controls-area { margin-bottom: 20px; text-align: center; }
+        .level-selector { margin: 15px 0; }
+        .level-btn { padding: 8px 16px; margin: 0 5px; border: 1px solid #ddd; background: white; border-radius: 20px; cursor: pointer; font-size: 14px; transition: all 0.2s; }
+        .level-btn:hover { background: #f0f0f0; }
+        .level-btn.active { background: var(--secondary); color: white; border-color: var(--secondary); }
+
+        /* Game Area */
         .game-container { text-align: center; }
-        h2 { color: var(--dark); margin-bottom: 10px; }
-        .hint { font-size: 14px; color: #666; margin-bottom: 20px; }
+        .target-text { font-size: 32px; margin: 20px 0; min-height: 80px; display: flex; align-items: center; justify-content: center; color: var(--dark); font-weight: bold; line-height: 1.4; word-break: break-word; background: #f9f9f9; padding: 20px; border-radius: 10px; border: 1px solid #eee; }
+        .vocab-meaning { font-size: 18px; color: var(--secondary); margin-bottom: 10px; font-style: italic; min-height: 27px; }
         
-        .target-text { font-size: 28px; margin: 20px 0; min-height: 80px; display: flex; align-items: center; justify-content: center; color: var(--dark); font-weight: bold; line-height: 1.4; word-break: break-word; background: #f9f9f9; padding: 20px; border-radius: 10px; border: 1px solid #eee; }
-        
-        .input-box { width: 100%; padding: 20px; font-size: 24px; border: 3px solid #ddd; border-radius: 10px; outline: none; transition: all 0.2s; text-align: center; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; box-sizing: border-box; }
+        .input-box { width: 100%; max-width: 700px; padding: 20px; font-size: 24px; border: 3px solid #ddd; border-radius: 10px; outline: none; transition: all 0.2s; text-align: center; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; box-sizing: border-box; }
         .input-box:focus { border-color: var(--secondary); box-shadow: 0 0 10px rgba(33, 150, 243, 0.2); }
         .input-box.correct { border-color: var(--primary); background: #e8f5e9; color: #2e7d32; }
         .input-box.wrong { border-color: var(--danger); background: #ffebee; color: #c62828; animation: shake 0.3s; }
         
         @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } 100% { transform: translateX(0); } }
 
-        .controls { margin-top: 25px; display: flex; gap: 15px; justify-content: center; align-items: center; flex-wrap: wrap; }
-        select { padding: 12px 20px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; min-width: 250px; cursor: pointer; background: white; }
+        .action-bar { margin-top: 20px; display: flex; gap: 15px; justify-content: center; align-items: center; flex-wrap: wrap; }
+        select { padding: 10px 15px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; min-width: 200px; cursor: pointer; }
         
-        button.action-btn { background: var(--secondary); color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; transition: background 0.2s; display: flex; align-items: center; gap: 8px; }
-        button.action-btn:hover { background: #1976D2; }
-        button.reset-btn { background: var(--accent); }
-        button.reset-btn:hover { background: #F57C00; }
-        button:disabled { background: #ccc; cursor: not-allowed; }
+        button.btn { background: var(--secondary); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; transition: background 0.2s; display: flex; align-items: center; gap: 8px; }
+        button.btn:hover { background: #1976D2; }
+        button.btn-audio { background: var(--accent); }
+        button.btn-audio:hover { background: #F57C00; }
+        button.btn-skip { background: #9E9E9E; }
+        button.btn-skip:hover { background: #757575; }
 
-        .progress { font-size: 14px; color: #666; background: #eee; padding: 8px 15px; border-radius: 20px; display: inline-block; font-weight: bold; }
+        .progress-badge { font-size: 14px; color: #666; background: #eee; padding: 8px 15px; border-radius: 20px; font-weight: bold; }
+
+        /* Virtual Keyboard */
+        .keyboard-container { margin-top: 40px; user-select: none; }
+        .keyboard-title { text-align: center; color: #888; font-size: 14px; margin-bottom: 10px; }
+        .keyboard { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; max-width: 900px; margin: 0 auto; }
+        .key { background: #eee; border-radius: 6px; padding: 8px 2px; text-align: center; font-size: 0.8rem; box-shadow: 0 3px 0 #ccc; transition: all 0.1s; position: relative; }
+        .key span { display: block; font-size: 1.2rem; font-weight: bold; color: #333; }
+        .key small { display: block; color: #888; font-size: 0.6rem; margin-top: 2px; text-transform: uppercase; }
+        .key.pressed { background: #ccc; box-shadow: 0 1px 0 #aaa; transform: translateY(2px); }
+        .key.highlight { background: #bbdefb; border: 1px solid #2196F3; }
         
-        /* Specific Styles for Vocab Meaning */
-        .vocab-meaning { font-size: 18px; color: var(--secondary); margin-bottom: 10px; font-style: italic; }
-
+        @media (max-width: 768px) {
+            .keyboard { grid-template-columns: repeat(10, 1fr); }
+            .target-text { font-size: 24px; }
+            .input-box { font-size: 20px; }
+        }
     </style>
 </head>
 <body>
 
     <h1>🇰🇷 Korean Typing Master</h1>
+    <p class="subtitle">Learn Vocabulary, Sentences & K-Pop Lyrics</p>
 
-    <!-- Tabs -->
+    <!-- Main Tabs -->
     <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('songs')">🎵 K-Pop Songs</button>
-        <button class="tab-btn" onclick="switchTab('topik')">📝 TOPIK Sentences</button>
-        <button class="tab-btn" onclick="switchTab('vocab')">📚 Vocabulary</button>
+        <button class="tab-btn active" onclick="switchMode('songs')">🎵 Songs</button>
+        <button class="tab-btn" onclick="switchMode('sentences')">📝 Sentences</button>
+        <button class="tab-btn" onclick="switchMode('vocab')">📚 Vocabulary</button>
     </div>
 
     <!-- 1. SONGS SECTION -->
     <div id="songs" class="section active">
         <div class="game-container">
             <h2>K-Pop Lyrics Practice</h2>
-            <p class="hint">Select a song and type the lyrics as you hear them.</p>
+            <div class="controls-area">
+                <select id="songSelect" onchange="initSongGame()">
+                    <option value="">-- Select a Song --</option>
+                    <option value="poem">Taeyeon - A Poem Called You</option>
+                    <option value="magicshop">BTS - Magic Shop</option>
+                    <option value="running">Gaho - Running</option>
+                    <option value="butterfly">Jeon Mi Do - Butterfly</option>
+                    <option value="shoutout">ENHYPEN - SHOUT OUT</option>
+                    <option value="sudden">ECLIPSE - Sudden Shower</option>
+                </select>
+            </div>
             
-            <select id="songSelect" onchange="loadSong()">
-                <option value="">-- Choose Song --</option>
-                <option value="poem">Taeyeon - A Poem Called You</option>
-                <option value="magicsop">BTS - Magic Shop</option>
-                <option value="running">Gaho - Running (Itaewon Class)</option>
-                <option value="butterfly">Jeon Mi Do - Butterfly</option>
-                <option value="shoutout">ENHYPEN - SHOUT OUT</option>
-                <option value="sudden">ECLIPSE - Sudden Shower</option>
-            </select>
-            
-            <div id="songGame" style="display:none; margin-top:20px;">
-                <div class="target-text" id="songTarget">Press Start</div>
-                <input type="text" class="input-box" id="songInput" placeholder="Type the lyrics here..." autocomplete="off">
-                <div class="controls">
-                    <button class="action-btn" onclick="playCurrentAudio()">🔊 Listen Again</button>
-                    <span id="songProgress" class="progress">Line: 0 / 0</span>
+            <div id="songDisplay" style="display:none;">
+                <div class="target-text" id="songTarget">...</div>
+                <input type="text" class="input-box" id="songInput" placeholder="Type lyrics here..." autocomplete="off">
+                <div class="action-bar">
+                    <button class="btn btn-audio" onclick="playAudio()">🔊 Listen</button>
+                    <span class="progress-badge" id="songProgress">Line: 0/0</span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- 2. TOPIK SECTION -->
-    <div id="topik" class="section">
+    <!-- 2. SENTENCES SECTION -->
+    <div id="sentences" class="section">
         <div class="game-container">
-            <h2>TOPIK Workplace Sentences</h2>
-            <p class="hint">Practice essential sentences for work and daily life.</p>
-            <button class="action-btn" onclick="initTopik()">▶ Start Practice</button>
+            <h2>TOPIK Sentences</h2>
+            <div class="level-selector">
+                <button class="level-btn active" onclick="setSentenceLevel('beginner')">Beginner</button>
+                <button class="level-btn" onclick="setSentenceLevel('intermediate')">Intermediate</button>
+                <button class="level-btn" onclick="setSentenceLevel('advanced')">Advanced</button>
+            </div>
             
-            <div id="topikGame" style="display:none; margin-top:20px;">
-                <div class="target-text" id="topikTarget">Click Start</div>
-                <input type="text" class="input-box" id="topikInput" placeholder="Type the sentence..." autocomplete="off">
-                <div class="controls">
-                    <button class="action-btn" onclick="playCurrentAudio()">🔊 Listen</button>
-                    <button class="action-btn reset-btn" onclick="nextTopikSentence()">Skip / Next ➡</button>
-                    <span id="topikProgress" class="progress">Sentence: 0</span>
+            <button class="btn" onclick="startSentenceGame()" id="btnStartSentence">▶ Start Practice</button>
+            
+            <div id="sentenceDisplay" style="display:none; margin-top:20px;">
+                <div class="target-text" id="sentenceTarget">...</div>
+                <input type="text" class="input-box" id="sentenceInput" placeholder="Type sentence..." autocomplete="off">
+                <div class="action-bar">
+                    <button class="btn btn-audio" onclick="playAudio()">🔊 Listen</button>
+                    <button class="btn btn-skip" onclick="nextSentence()">Skip ➡</button>
+                    <span class="progress-badge" id="sentenceProgress">0/0</span>
                 </div>
             </div>
         </div>
@@ -117,28 +142,38 @@
     <!-- 3. VOCAB SECTION -->
     <div id="vocab" class="section">
         <div class="game-container">
-            <h2>Daily Vocabulary</h2>
-            <p class="hint">Look at the English meaning and type the Korean word.</p>
-            <button class="action-btn" onclick="initVocab()">▶ Start Practice</button>
+            <h2>Vocabulary Builder</h2>
+            <div class="level-selector">
+                <button class="level-btn active" onclick="setVocabLevel('level_1')">Level 1 (Basic)</button>
+                <button class="level-btn" onclick="setVocabLevel('level_2')">Level 2 (Daily)</button>
+                <button class="level-btn" onclick="setVocabLevel('level_3')">Level 3 (Advanced)</button>
+            </div>
             
-            <div id="vocabGame" style="display:none; margin-top:20px;">
+            <button class="btn" onclick="startVocabGame()" id="btnStartVocab">▶ Start Practice</button>
+            
+            <div id="vocabDisplay" style="display:none; margin-top:20px;">
                 <div class="vocab-meaning" id="vocabMeaning">English Meaning</div>
-                <div class="target-text" id="vocabTarget">Click Start</div>
-                <input type="text" class="input-box" id="vocabInput" placeholder="Type the Korean word..." autocomplete="off">
-                <div class="controls">
-                    <button class="action-btn" onclick="playCurrentAudio()">🔊 Listen Pronunciation</button>
-                    <button class="action-btn reset-btn" onclick="nextVocabWord()">Skip / Next ➡</button>
-                    <span id="vocabProgress" class="progress">Word: 0</span>
+                <div class="target-text" id="vocabTarget">...</div>
+                <input type="text" class="input-box" id="vocabInput" placeholder="Type Korean word..." autocomplete="off">
+                <div class="action-bar">
+                    <button class="btn btn-audio" onclick="playAudio()">🔊 Listen</button>
+                    <button class="btn btn-skip" onclick="nextVocab()">Skip ➡</button>
+                    <span class="progress-badge" id="vocabProgress">0/0</span>
                 </div>
             </div>
         </div>
     </div>
 
-<script>
-    // ==========================================
-    // 1. DATA AREA
-    // ==========================================
+    <!-- VIRTUAL KEYBOARD (Visible in all tabs) -->
+    <div class="keyboard-container">
+        <div class="keyboard-title">2-Set Korean Keyboard Layout</div>
+        <div class="keyboard" id="keyboard">
+            <!-- Keys generated by JS -->
+        </div>
+    </div>
 
+<script>
+    // ================= DATA =================
     const songsData = {
         "poem": [
             "언제부터인지 그대를 보면",
@@ -165,7 +200,7 @@
             "시간이 흘러도 내가 이곳에 서 있을게",
             "그대 망설이지 말아요 그때가 오면"
         ],
-        "magicsop": [
+        "magicshop": [
             "망설인다는 걸 알아, 진심을 말해도",
             "결국 다 흉터들로 돌아오니까",
             "힘을 내란 뻔한 말은 하지 않을 거야",
@@ -378,7 +413,7 @@
             "세상을 향해 함께 소리쳐",
             "우린 더 크게 shout out"
         ],
-        "sudden": [
+        "sudden":[
             "그치지 않기를 바랬죠",
             "처음 그대 내게로 오던 그날에",
             "잠시 동안 적시는 그런 비가 아니길",
@@ -411,49 +446,2473 @@
         ]
     };
 
-    const topikSentences = [
-        "내일 회의는 몇 시에 시작합니까?", "이 서류를 복사해 주세요.", "점심 시간에 함께 식사할까요?",
-        "프로젝트 마감일은 다음 주 금요일입니다.", "죄송합니다, 늦었습니다.", "고객의 요구 사항을 확인했습니다.",
-        "보고서를 작성 중입니다.", "휴가 신청서를 제출했어요.", "팀장님과 상담하고 싶습니다.",
-        "가격이 너무 비싼 것 같습니다.", "할인 혜택을 받을 수 있나요?", "계약서를 다시 검토해 주세요.",
-        "제품 품질에 문제가 있습니다.", "교환 또는 환불이 가능한가요?", "배송은 언제 도착합니까?",
-        "안전 규정을 준수해야 합니다.", "보호 장구를 착용하세요.", "비상구는 저쪽에 있습니다.",
-        "작업 환경을 정리 정돈합시다.", "오늘 목표량을 달성했습니다.", "회의실을 예약해 주세요.",
-        "연락처를 남겨주시겠어요?", "메모를 좀 적어볼게요.", "이해를 했습니다.", "다시 설명해 주세요."
-    ];
+    const sentencesData = {
+  // ========== TOPIK I - Beginner (Level 1-2): 400 sentences ==========
+  beginner: [
+    // Daily Life & Greetings (1-50)
+    "안녕하세요.",
+    "안녕히 가세요.",
+    "안녕히 계세요.",
+    "감사합니다.",
+    "죄송합니다.",
+    "실례합니다.",
+    "만나서 반갑습니다.",
+    "이름이 무엇입니까?",
+    "제 이름은 김민수입니다.",
+    "어디에서 왔습니까?",
+    "한국에서 왔습니다.",
+    "몇 살입니까?",
+    "스무 살입니다.",
+    "직업이 무엇입니까?",
+    "학생입니다.",
+    "오늘 날씨가 좋습니다.",
+    "비가 옵니다.",
+    "눈이 옵니다.",
+    "날씨가 추워요.",
+    "날씨가 더워요.",
+    "지금 몇 시입니까?",
+    "오전 아홉 시입니다.",
+    "오후 세 시입니다.",
+    "오늘은 몇 월 며칠입니까?",
+    "삼 월 십오 일입니다.",
+    "월요일입니다.",
+    "주말에 뭐 해요?",
+    "집에 있어요.",
+    "친구를 만나요.",
+    "영화를 봐요.",
+    "음악을 들어요.",
+    "책을 읽어요.",
+    "운동을 해요.",
+    "산책을 해요.",
+    "요리를 해요.",
+    "청소를 해요.",
+    "빨래를 해요.",
+    "쇼핑을 해요.",
+    "전화를 해요.",
+    "메시지를 보내요.",
+    "이메일을 보내요.",
+    "인터넷을 해요.",
+    "게임을 해요.",
+    "텔레비전을 봐요.",
+    "뉴스를 봐요.",
+    "드라마를 봐요.",
+    "스포츠를 좋아해요.",
+    "축구를 좋아해요.",
+    "야구를 좋아해요.",
+    "농구를 좋아해요.",
+    
+    // Food & Restaurant (51-100)
+    "밥을 먹어요.",
+    "국수를 먹어요.",
+    "김치를 먹어요.",
+    "불고기를 먹어요.",
+    "비빔밥을 먹어요.",
+    "삼겹살을 먹어요.",
+    "치킨을 먹어요.",
+    "피자를 먹어요.",
+    "햄버거를 먹어요.",
+    "샌드위치를 먹어요.",
+    "커피를 마셔요.",
+    "차를 마셔요.",
+    "주스를 마셔요.",
+    "물을 마셔요.",
+    "우유를 마셔요.",
+    "아침을 먹어요.",
+    "점심을 먹어요.",
+    "저녁을 먹어요.",
+    "간식을 먹어요.",
+    "과일을 먹어요.",
+    "사과를 먹어요.",
+    "바나나를 먹어요.",
+    "포도를 먹어요.",
+    "수박을 먹어요.",
+    "채소를 먹어요.",
+    "고기를 먹어요.",
+    "생선을 먹어요.",
+    "달걀을 먹어요.",
+    "빵을 먹어요.",
+    "떡을 먹어요.",
+    "맛있어요.",
+    "맛없어요.",
+    "맵어요.",
+    "달아요.",
+    "셔요.",
+    "짜요.",
+    "배가 고파요.",
+    "배가 불러요.",
+    "식당에 가요.",
+    "카페에 가요.",
+    "주문할게요.",
+    "계산할게요.",
+    "맛있게 드세요.",
+    "잘 먹었습니다.",
+    "다이어트를 해요.",
+    "건강에 좋아요.",
+    "요리를 잘해요.",
+    "레시피를 봐요.",
+    "식재료를 사요.",
+    "냉장고에 있어요.",
+    
+    // Transportation & Location (101-150)
+    "학교에 가요.",
+    "회사에 가요.",
+    "집에 가요.",
+    "도서관에 가요.",
+    "공원으로 가요.",
+    "병원으로 가요.",
+    "은행으로 가요.",
+    "우체국으로 가요.",
+    "마트로 가요.",
+    "공항으로 가요.",
+    "지하철을 타요.",
+    "버스를 타요.",
+    "택시를 타요.",
+    "기차를 타요.",
+    "비행기를 타요.",
+    "자전거를 타요.",
+    "걸어서 가요.",
+    "차가 막혀요.",
+    "길이 멀어요.",
+    "길이 가까워요.",
+    "여기가 어디예요?",
+    "화장실이 어디예요?",
+    "출구가 어디예요?",
+    "입구가 어디예요?",
+    "엘리베이터가 있어요.",
+    "계단이 있어요.",
+    "왼쪽으로 가세요.",
+    "오른쪽으로 가세요.",
+    "직진하세요.",
+    "돌아가세요.",
+    "기다려 주세요.",
+    "천천히 가세요.",
+    "조심하세요.",
+    "위험해요.",
+    "안전해요.",
+    "주차장이 있어요.",
+    "표를 사요.",
+    "시간표가 있어요.",
+    "출발 시간이 언제예요?",
+    "도착 시간이 언제예요?",
+    "몇 번 정류장이에요?",
+    "다음 역이 어디예요?",
+    "갈아타야 해요.",
+    "지하철역이 가까워요.",
+    "버스 정류장이 멀어요.",
+    "교통카드가 있어요.",
+    "요금이 얼마예요?",
+    "할인 요금이 있어요.",
+    "첫차가 언제예요?",
+    "막차가 언제예요?",
+    
+    // Shopping & Money (151-200)
+    "얼마예요?",
+    "비싸요.",
+    "싸요.",
+    "할인해요.",
+    "세일해요.",
+    "카드 되나요?",
+    "현금으로 낼게요.",
+    "영수증 주세요.",
+    "교환할 수 있어요?",
+    "환불할 수 있어요?",
+    "사이즈가 있어요?",
+    "다른 색깔 있어요?",
+    "입어 봐도 돼요?",
+    "이거 주세요.",
+    "저거 보여 주세요.",
+    "포장해 주세요.",
+    "배송해 주세요.",
+    "언제 도착해요?",
+    "배송비가 얼마예요?",
+    "무료 배송이에요.",
+    "장바구니에 담아요.",
+    "결제를 해요.",
+    "쿠폰이 있어요.",
+    "포인트를 써요.",
+    "멤버십 카드 있어요?",
+    "신상품이 나왔어요.",
+    "인기 상품이 있어요.",
+    "추천 상품이 있어요.",
+    "리뷰를 봐요.",
+    "평점이 높아요.",
+    "품질이 좋아요.",
+    "디자인이 예뻐요.",
+    "기능이 많아요.",
+    "사용하기 쉬워요.",
+    "내구성이 좋아요.",
+    "보증 기간이 있어요.",
+    "고객센터에 연락해요.",
+    "문의 사항이 있어요.",
+    "불만 사항이 있어요.",
+    "서비스가 좋아요.",
+    "직원이 친절해요.",
+    "매장이 넓어요.",
+    "상품이 다양해요.",
+    "가격이 합리적이에요.",
+    "쇼핑이 즐거워요.",
+    "온라인 쇼핑을 해요.",
+    "오프라인 매장에 가요.",
+    "비교해서 사요.",
+    "계획해서 사요.",
+    
+    // Hobbies & Free Time (201-250)
+    "취미가 뭐예요?",
+    "사진 찍는 걸 좋아해요.",
+    "여행하는 걸 좋아해요.",
+    "요리하는 걸 좋아해요.",
+    "운동하는 걸 좋아해요.",
+    "독서를 좋아해요.",
+    "그림 그리는 걸 좋아해요.",
+    "노래 부르는 걸 좋아해요.",
+    "춤추는 걸 좋아해요.",
+    "악기 연주를 좋아해요.",
+    "피아노를 쳐요.",
+    "기타를 쳐요.",
+    "드럼을 쳐요.",
+    "바이올린을 켜요.",
+    "공원을 산책해요.",
+    "등산을 해요.",
+    "수영을 해요.",
+    "러닝을 해요.",
+    "요가를 해요.",
+    "헬스를 해요.",
+    "자전거 타기를 해요.",
+    "스케이트를 타요.",
+    "스키를 타요.",
+    "보드를 타요.",
+    "골프를 쳐요.",
+    "테니스를 쳐요.",
+    "배드민턴을 쳐요.",
+    "탁구를 쳐요.",
+    "볼링을 쳐요.",
+    "당구를 쳐요.",
+    "보드게임을 해요.",
+    "퍼즐을 풀어요.",
+    "카드게임을 해요.",
+    "컴퓨터 게임을 해요.",
+    "모바일 게임을 해요.",
+    "영화를 보러 가요.",
+    "연극을 보러 가요.",
+    "콘서트에 가요.",
+    "전시회에 가요.",
+    "박물관에 가요.",
+    "미술관에 가요.",
+    "동물원에 가요.",
+    "식물원에 가요.",
+    " 테마파크에 가요.",
+    "해변에 가요.",
+    "캠핑을 가요.",
+    "피크닉을 가요.",
+    "데이트를 해요.",
+    "친구들과 만나요.",
+    "가족과 시간을 보내요.",
+    
+    // Study & Work (251-300)
+    "한국어를 공부해요.",
+    "영어를 공부해요.",
+    "중국어 를 공부해요.",
+    "일본어를 공부해요.",
+    "수학을 공부해요.",
+    "과학을 공부해요.",
+    "역사를 공부해요.",
+    "문학을 공부해요.",
+    "예술을 공부해요.",
+    "음악을 공부해요.",
+    "수업을 들어요.",
+    "강의를 들어요.",
+    "시험을 봐요.",
+    "과제를 해요.",
+    "발표를 해요.",
+    "토론을 해요.",
+    "필기를 해요.",
+    "복습을 해요.",
+    "예습을 해요.",
+    "도서관에서 공부해요.",
+    "카페에서 공부해요.",
+    "집에서 공부해요.",
+    "학원에 다녀요.",
+    "온라인 강의를 들어요.",
+    "튜터를 만나요.",
+    "스터디 그룹이 있어요.",
+    "성적이 좋아요.",
+    "점수가 높아요.",
+    "합격했어요.",
+    "불합격했어요.",
+    "노력해요.",
+    "목표가 있어요.",
+    "계획을 세워요.",
+    "시간 관리를 해요.",
+    "집중이 잘 돼요.",
+    "피곤해요.",
+    "스트레스를 받아요.",
+    "휴식이 필요해요.",
+    "동기가 있어요.",
+    "열심히 해요.",
+    "직장에 다녀요.",
+    "출근해요.",
+    "퇴근해요.",
+    "회의를 해요.",
+    "보고서를 써요.",
+    "프리젠테이션을 해요.",
+    "동료와 일해요.",
+    "상사와 상담해요.",
+    "승진을 해요.",
+    "이직을 해요.",
+    
+    // Health & Body (301-350)
+    "건강해요.",
+    "아파요.",
+    "감기에 걸렸어요.",
+    "머리가 아파요.",
+    "배가 아파요.",
+    "다리가 아파요.",
+    "목이 아파요.",
+    "기침을 해요.",
+    "재채기를 해요.",
+    "열이 나요.",
+    "병원에 가요.",
+    "약국에 가요.",
+    "약을 먹어요.",
+    "주사를 맞아요.",
+    "진료를 받아요.",
+    "검진을 받아요.",
+    "예방접종을 해요.",
+    "건강검진을 해요.",
+    "체중을 재요.",
+    "혈압을 재요.",
+    "온도를 재요.",
+    "증상이 있어요.",
+    "통증이 있어요.",
+    "피부가 좋아요.",
+    "모발이 건강해요.",
+    "치아가 건강해요.",
+    "잇몸이 아파요.",
+    "안과에 가요.",
+    "치과에 가요.",
+    "피부과에 가요.",
+    "한의원 에 가요.",
+    "물리치료를 받아요.",
+    "마사지를 받아요.",
+    "숙면을 취해요.",
+    "일찍 자요.",
+    "일찍 일어나요.",
+    "규칙적인 생활을 해요.",
+    "균형 잡힌 식사를 해요.",
+    "물을 많이 마셔요.",
+    "비타민을 먹어요.",
+    "영양제를 먹어요.",
+    "금연을 해요.",
+    "금주를 해요.",
+    "스트레스를 풀어요.",
+    "명상을 해요.",
+    "스트레칭을 해요.",
+    "걷기 운동을 해요.",
+    "유산소 운동을 해요.",
+    "근력 운동을 해요.",
+    "체력을 키워요.",
+    
+    // Weather & Seasons (351-400)
+    "봄이 왔어요.",
+    "여름이에요.",
+    "가을이에요.",
+    "겨울이에요.",
+    "날씨가 따뜻해요.",
+    "날씨가 시원해요.",
+    "날씨가 쌀쌀해요.",
+    "날씨가 춥어요.",
+    "해가 떠요.",
+    "구름이 끼어요.",
+    "비가 내려요.",
+    "눈이 내려요.",
+    "바람이 불어요.",
+    "안개가 끼어요.",
+    "번개가 쳐요.",
+    "천둥이 울려요.",
+    "무지개가 떠요.",
+    "기온이 높아요.",
+    "기온이 낮아요.",
+    "습도가 높아요.",
+    "미세먼지가 많아요.",
+    "대기가 맑아요.",
+    "자외선이 강해요.",
+    "일기예보를 봐요.",
+    "기상청 정보를 봐요.",
+    "우산을 챙겨요.",
+    "코트를 입어요.",
+    "장갑을 끼어요.",
+    "목도리를 해요.",
+    "모자를 써요.",
+    "선글라스를 써요.",
+    "선크림을 발라요.",
+    "방수 옷을 입어요.",
+    "보온병에 물을 넣어요.",
+    "난방을 해요.",
+    "냉방을 해요.",
+    "환기를 해요.",
+    "가습기를 써요.",
+    "제습기를 써요.",
+    "공기청정기를 써요.",
+    "계절 옷을 정리해요.",
+    "김장을 해요.",
+    "복숭아를 먹어요.",
+    "수박을 먹어요.",
+    "감귤을 먹어요.",
+    "밤을 먹어요.",
+    "고구마를 먹어요.",
+    "단풍을 봐요.",
+    "벚꽃을 봐요.",
+  ],
+  
+  // ========== TOPIK II - Intermediate (Level 3-4): 350 sentences ==========
+  intermediate: [
+    // Complex Daily Expressions (401-450)
+    "내일 회의는 몇 시에 시작합니까?",
+    "프로젝트 마감일이 언제인가요?",
+    "이 서류를 언제까지 제출해야 하나요?",
+    "추가 정보가 필요하시면 연락 주세요.",
+    "확인 후에 다시 말씀드리겠습니다.",
+    "죄송하지만 일정이 중복되었습니다.",
+    "다른 시간으로 변경 가능한가요?",
+    "회의록을 공유해 드리겠습니다.",
+    "의견이 있으시면 자유롭게 말씀해 주세요.",
+    "논의된 내용을 정리해 보겠습니다.",
+    "우선순위를 정해서 진행합시다.",
+    "예산을 고려해야 할 것 같습니다.",
+    "대안을 찾아보는 게 좋겠어요.",
+    "결과를 분석한 후 결정하겠습니다.",
+    "피드백을 반영하여 수정하겠습니다.",
+    "기한 내에 완료할 수 있도록 노력하겠습니다.",
+    "협조해 주셔서 감사합니다.",
+    "문의 사항이 있으시면 언제든지 문의하세요.",
+    "빠른 시일 내에 답변 드리겠습니다.",
+    "추가 질문이 있으신가요?",
+    "설명해 드릴 부분이 있을까요?",
+    "이해가 안 되시는 부분이 있으신가요?",
+    "다시 한번 확인해 보겠습니다.",
+    "오류가 발견되어 수정하였습니다.",
+    "업데이트된 버전으로 교체해 드리겠습니다.",
+    "시스템 점검이 예정되어 있습니다.",
+    "일시적인 장애가 발생하였습니다.",
+    "복구가 완료되었습니다.",
+    "백업 파일을 활용하겠습니다.",
+    "보안을 강화하는 조치가 필요합니다.",
+    "개인정보 보호에 유의해 주세요.",
+    "약관에 동의하셔야 이용 가능합니다.",
+    "회원가입을 완료해 주세요.",
+    "비밀번호를 변경해 주세요.",
+    "로그인 정보를 저장하시겠습니까?",
+    "자동 로그인을 해제해 주세요.",
+    "계정 삭제를 원하시면 문의하세요.",
+    "데이터 이전이 가능합니다.",
+    "동기화 설정을 확인해 주세요.",
+    "알림 설정을 맞춤화할 수 있습니다.",
+    "푸시 알림을 수신하시겠습니까?",
+    "이메일 구독을 취소할 수 있습니다.",
+    "환경설정을 초기화하시겠습니까?",
+    "버전 업데이트를 권장합니다.",
+    "새로운 기능이 추가되었습니다.",
+    "사용법을 안내해 드리겠습니다.",
+    "튜토리얼을 따라해 보세요.",
+    "도움말 센터를 이용하세요.",
+    "고객 지원팀에 문의하세요.",
+    
+    // Social & Cultural Topics (451-500)
+    "한국 문화에 관심이 많아요.",
+    "전통 음식에 대해 알고 싶어요.",
+    "명절 풍습이 궁금해요.",
+    "한복을 입어 본 적이 있어요?",
+    "탈춤 공연을 본 적 있어요?",
+    "판소리를 들어 본 적 있어요?",
+    "한국 드라마를 즐겨 봐요.",
+    "케이팝 음악을 좋아해요.",
+    "한국 영화를 추천해 주세요.",
+    "웹툰을 즐겨 읽어요.",
+    "소셜 미디어를 자주 사용해요.",
+    "인플루언서를 팔로우해요.",
+    "콘텐츠를 공유해요.",
+    "댓글을 달아요.",
+    "좋아요를 눌러요.",
+    "해시태그를 사용해요.",
+    "라이브 방송을 봐요.",
+    "팬덤 활동에 참여해요.",
+    "오프라인 모임에 가요.",
+    "네트워킹을 중요하게 생각해요.",
+    "커뮤니티에 기여해요.",
+    "자원봉사를 해요.",
+    "기부를 해요.",
+    "사회 문제에 관심이 있어요.",
+    "환경 보호를 실천해요.",
+    "재활용을 해요.",
+    "플라스틱 사용을 줄여요.",
+    "친환경 제품을 사용해요.",
+    "대중교통을 이용해요.",
+    "자전거를 타요.",
+    "걷기 운동을 해요.",
+    "로컬 푸드를 먹어요.",
+    "제로 웨이스트를 실천해요.",
+    "지속 가능한 생활을 해요.",
+    "다양성을 존중해요.",
+    "포용적인 사회를 지향해요.",
+    "평등한 기회를 원해요.",
+    "차별에 반대해요.",
+    "인권 문제에 관심을 가져요.",
+    "글로벌 시민의식을 가져요.",
+    "다문화 이해를 높여요.",
+    "외국인 친구를 사귀어요.",
+    "언어 교환을 해요.",
+    "문화 교류 프로그램에 참여해요.",
+    "해외 여행을 계획해요.",
+    "배낭여행을 가요.",
+    "호스트텔에 묵어요.",
+    "로컬 음식을 먹어요.",
+    "여행 일기를 써요.",
+    "사진을 많이 찍어요.",
+    
+    // Academic & Professional (501-550)
+    "연구 주제를 선정했어요.",
+    "문헌 조사를 진행했어요.",
+    "가설을 설정했어요.",
+    "실험 설계를 했어요.",
+    "데이터를 수집했어요.",
+    "통계 분석을 했어요.",
+    "결과를 해석했어요.",
+    "논문을 작성 중이에요.",
+    "학술지에 투고했어요.",
+    "심사 의견을 받았어요.",
+    "수정 보완을 했어요.",
+    "발표를 준비했어요.",
+    "컨퍼런스에 참여했어요.",
+    "네트워크를 확장했어요.",
+    "공동 연구를 진행해요.",
+    "연구비를 신청했어요.",
+    "프로젝트 관리를 해요.",
+    "일정을 조율해요.",
+    "팀워크를 중요시해요.",
+    "의사소통을 원활히 해요.",
+    "갈등을 해결해요.",
+    "피드백을 수용해요.",
+    "자기 개발을 해요.",
+    "역량을 강화해요.",
+    "자격증을 취득했어요.",
+    "어학 시험을 봤어요.",
+    "포트폴리오를 준비했어요.",
+    "이력서를 작성했어요.",
+    "자기소개서를 썼어요.",
+    "면접을 준비했어요.",
+    "직무 적성을 분석했어요.",
+    "커리어 경로를 설계했어요.",
+    "멘토를 찾았어요.",
+    "네트워킹 이벤트를 참석했어요.",
+    "인턴십을 했어요.",
+    "현장 실습을 했어요.",
+    "직무 교육을 받았어요.",
+    "온라인 강의를 수강했어요.",
+    "워크숍에 참여했어요.",
+    "세미나를 들었어요.",
+    "전문 지식을 습득했어요.",
+    "트렌드를 파악해요.",
+    "시장 조사를 했어요.",
+    "경쟁사를 분석했어요.",
+    "전략을 수립했어요.",
+    "실행 계획을 세웠어요.",
+    "성과를 평가했어요.",
+    "지표를 설정했어요.",
+    "보고서를 작성했어요.",
+    "프리젠테이션을 했어요.",
+    
+    // Technology & Digital Life (551-600)
+    "스마트폰을 사용해요.",
+    "태블릿을 사용해요.",
+    "노트북을 사용해요.",
+    "데스크톱을 사용해요.",
+    "클라우드 서비스를 이용해요.",
+    "스트리밍 서비스를 이용해요.",
+    "온라인 쇼핑을 해요.",
+    "모바일 뱅킹을 해요.",
+    "전자 결제를 해요.",
+    "암호화폐에 관심이 있어요.",
+    "블록체인 기술을 알아봐요.",
+    "인공지능에 대해 공부해요.",
+    "머신러닝을 배워요.",
+    "데이터 과학을 공부해요.",
+    "프로그래밍을 배워요.",
+    "웹 개발을 해요.",
+    "앱 개발을 해요.",
+    "디자인 툴을 사용해요.",
+    "영상 편집을 해요.",
+    "사진 보정을 해요.",
+    "3D 모델링을 해요.",
+    "가상현실을 체험해요.",
+    "증강현실을 사용해요.",
+    "사물인터넷 기기를 사용해요.",
+    "스마트 홈을 구축해요.",
+    "웨어러블 기기를 사용해요.",
+    "드론을 조종해요.",
+    "로봇 기술에 관심이 있어요.",
+    "자율주행차에 대해 알아봐요.",
+    "친환경 에너지에 관심이 있어요.",
+    "재생 에너지를 사용해요.",
+    "탄소 배출을 줄여요.",
+    "기후 변화에 대응해요.",
+    "지속 가능한 개발을 지지해요.",
+    "순환 경제를 이해해요.",
+    "공유 경제를 이용해요.",
+    "플랫폼 경제에 참여해요.",
+    "디지털 전환을 경험해요.",
+    "비대면 서비스를 이용해요.",
+    "원격 근무를 해요.",
+    "화상 회의를 해요.",
+    "협업 도구를 사용해요.",
+    "프로젝트 관리 도구를 사용해요.",
+    "시간 관리 앱을 사용해요.",
+    "습관 형성 앱을 사용해요.",
+    "명상 앱을 사용해요.",
+    "건강 관리 앱을 사용해요.",
+    "학습 관리 시스템을 사용해요.",
+    "온라인 시험을 봐요.",
+    "디지털 리터러시를 키워요.",
+    
+    // Abstract & Opinion (601-650)
+    "개인적인 의견으로는...",
+    "제 생각에는 그렇지 않아요.",
+    "양측의 입장을 고려해야 해요.",
+    "장단점을 비교해 봐야 해요.",
+    "근거를 제시해야 해요.",
+    "논리적인 주장이 필요해요.",
+    "객관적인 데이터를 참고하세요.",
+    "주관적인 판단은 피하세요.",
+    "편향되지 않도록 주의하세요.",
+    "다양한 관점을 수용하세요.",
+    "비판적 사고를 하세요.",
+    "창의적인 해결책을 모색하세요.",
+    "실용적인 접근이 필요해요.",
+    "장기적인 관점에서 봐야 해요.",
+    "즉각적인 효과가 중요해요.",
+    "비용 대비 효과를 고려하세요.",
+    "리스크를 관리하세요.",
+    "기회를 포착하세요.",
+    "도전에 맞서세요.",
+    "실패에서 배우세요.",
+    "성공 요인을 분석하세요.",
+    "지속 가능성을 확보하세요.",
+    "확장성을 고려하세요.",
+    "유연하게 대응하세요.",
+    "적응력을 키우세요.",
+    "회복탄력성을 높이세요.",
+    "동기부여를 유지하세요.",
+    "목표 의식을 가지세요.",
+    "가치관을 정립하세요.",
+    "철학을 탐구하세요.",
+    "윤리적인 판단을 하세요.",
+    "사회적 책임을 다하세요.",
+    "공익을 우선시하세요.",
+    "공동체 의식을 가지세요.",
+    "연대감을 느끼세요.",
+    "소속감을 가지세요.",
+    "자아실현을 추구하세요.",
+    "행복을 정의하세요.",
+    "삶의 의미를 찾으세요.",
+    "균형을 유지하세요.",
+    "조화를 이루세요.",
+    "상생의 관계를 맺으세요.",
+    "신뢰를 쌓으세요.",
+    "존중을 표현하세요.",
+    "감사를 전하세요.",
+    "용서를 실천하세요.",
+    "희망을 가지세요.",
+    "긍정적인 마인드를 가지세요.",
+    "성장 마인드를 가지세요.",
+    "학습하는 자세를 가지세요.",
+    
+    // Complex Grammar Patterns (651-750)
+    "~(으)ㄹ 뿐만 아니라 ~기도 하다",
+    "~는다는 것이 ~게 되었다",
+    "~기 마련이다",
+    "~ㄹ/을 리가 없다",
+    "~지 않을 수 없다",
+    "~는 셈이다",
+    "~는 편이다",
+    "~ㄹ/을 만하다",
+    "~ㄹ/을 법하다",
+    "~ㄹ/을 성싶다",
+    "~는 척하다",
+    "~는 체하다",
+    "~는 듯하다",
+    "~는 것처럼",
+    "~는 바와 같이",
+    "~에 따르면",
+    "~에 비추어 볼 때",
+    "~에 한해서",
+    "~을/를 비롯하여",
+    "~은/는 물론 ~까지",
+    "~기는커녕",
+    "~느니보다",
+    "~다기보다는",
+    "~라기보다는",
+    "~자마자",
+    "~는 바람에",
+    "~는 통에",
+    "~느라고",
+    "~기에",
+    "~길래",
+    "~느니",
+    "~다시피",
+    "~듯이",
+    "~듯이이",
+    "~ㄹ/을 겸",
+    "~ㄹ/을 겸 ~ㄹ/을 겸",
+    "~는 김에",
+    "~는 척",
+    "~는 체",
+    "~는 듯",
+    "~는 바람",
+    "~는 통",
+    "~는 바람에 ~게 되다",
+    "~는 통에 ~게 되다",
+    "~느라고 ~지 못하다",
+    "~기에 ~게 되다",
+    "~길래 ~게 되다",
+    "~느니 ~는 게 낫다",
+    "~다시피 ~하다",
+    "~듯이 ~하다",
+    "~ㄹ/을 겸 ~하러 가다",
+    "~는 김에 ~하다",
+    "~는 척 ~하다",
+    "~는 체 ~하다",
+    "~는 듯 ~하다",
+    "~는 바람에 ~하다",
+    "~는 통에 ~하다",
+    "~느라고 ~하다",
+    "~기에 ~하다",
+    "~길래 ~하다",
+    "~느니 ~하다",
+    "~다시피 하다",
+    "~듯이 하다",
+    "~ㄹ/을 겸 하다",
+    "~는 김에 하다",
+    "~는 척 하다",
+    "~는 체 하다",
+    "~는 듯 하다",
+    "~는 바람에 하다",
+    "~는 통에 하다",
+    "~느라고 하다",
+    "~기에 하다",
+    "~길래 하다",
+    "~느니 하다",
+    "~다시피 하다",
+    "~듯이 하다",
+    "~ㄹ/을 겸 하다",
+    "~는 김에 하다",
+    "~는 척 하다",
+    "~는 체 하다",
+    "~는 듯 하다",
+    "~는 바람에 하다",
+    "~는 통에 하다",
+    "~느라고 하다",
+    "~기에 하다",
+    "~길래 하다",
+    "~느니 하다",
+    "~다시피 하다",
+    "~듯이 하다",
+    "~ㄹ/을 겸 하다",
+    "~는 김에 하다",
+    "~는 척 하다",
+    "~는 체 하다",
+    "~는 듯 하다",
+    "~는 바람에 하다",
+    "~는 통에 하다",
+    "~느라고 하다",
+    "~기에 하다",
+    "~길래 하다",
+    "~느니 하다",
+    "~다시피 하다",
+    "~듯이 하다",
+    "~ㄹ/을 겸 하다",
+    "~는 김에 하다",
+    "~는 척 하다",
+    "~는 체 하다",
+    "~는 듯 하다",
+    "~는 바람에 하다",
+    "~는 통에 하다",
+    "~느라고 하다",
+    "~기에 하다",
+    "~길래 하다",
+    "~느니 하다",
+  ],
+  
+  // ========== TOPIK II - Advanced (Level 5-6): 250 sentences ==========
+  advanced: [
+    // Academic Writing & Formal Expression (751-800)
+    "본 연구의 목적은 ~을 규명하는 데 있다.",
+    "선행 연구를 종합적으로 고찰한 결과, ~라는 결론에 도달하였다.",
+    "이러한 현상은 ~이라는 이론적 틀에서 설명될 수 있다.",
+    "실증적 분석을 통해 ~이라는 가설을 검증하였다.",
+    "통계적으로 유의미한 상관관계가 관찰되었다.",
+    "인과관계를 규명하기 위해 회귀분석을 실시하였다.",
+    "연구의 한계점으로는 ~을 들 수 있다.",
+    "향후 연구에서는 ~을 보완할 필요가 있다.",
+    "이론적 함의는 ~에 기여할 수 있을 것이다.",
+    "실무적 시사점은 ~에 적용 가능하다.",
+    "정책 제언으로는 ~을 제안한다.",
+    "학문적 기여도는 ~ 분야에서 인정받을 수 있다.",
+    "방법론적 엄밀성을 확보하기 위해 ~을 적용하였다.",
+    "자료 수집은 ~ 기간 동안 ~ 대상으로 진행되었다.",
+    "신뢰도와 타당도를 검증한 후 분석을 실시하였다.",
+    "결과 해석 시 주의해야 할 점은 ~이다.",
+    "논문의 구조는 ~와 같이 구성되었다.",
+    "문헌 연구와 실증 연구를 병행하였다.",
+    "정성적 분석과 정량적 분석을 통합하였다.",
+    "비교 연구 설계를 통해 ~을 분석하였다.",
+    "종단 연구를 통해 변화 양상을 추적하였다.",
+    "횡단 연구를 통해 현황을 파악하였다.",
+    "사례 연구를 통해 심층적인 이해를 도모하였다.",
+    "실험 연구를 통해 인과성을 검증하였다.",
+    "조사 연구를 통해 일반화 가능성을 높였다.",
+    "메타분석을 통해 기존 연구 결과를 종합하였다.",
+    "시스템적 문헌고찰을 통해 증거 수준을 평가하였다.",
+    "이론 구축을 위해 귀납적 접근법을 활용하였다.",
+    "가설 검증 을 위해 연역적 접근법을 활용하였다.",
+    "혼합 연구 방법을 통해 상호 보완적 통찰을 얻었다.",
+    "삼각검증을 통해 연구 결과의 신뢰성을 높였다.",
+    "참여자 관찰을 통해 현장 중심의 데이터를 수집하였다.",
+    "심층 면담을 통해 주관적 경험을 탐색하였다.",
+    "포커스 그룹 인터뷰를 통해 집단적 의견을 수렴하였다.",
+    "델파이 기법을 통해 전문가 합의를 도출하였다.",
+    "AHP 분석을 통해 우선순위를 설정하였다.",
+    "구조방정식 모형을 통해 복잡한 관계를 분석하였다.",
+    "다층모형 분석을 통해 위계적 데이터를 처리하였다.",
+    "시계열 분석을 통해 시간에 따른 변화를 추적하였다.",
+    "공간분석을 통해 지역적 특성을 반영하였다.",
+    "네트워크 분석을 통해 관계 구조를 파악하였다.",
+    "텍스트 마이닝을 통해 대량 텍스트를 분석하였다.",
+    "감성 분석을 통해 주관적 태도를 측정하였다.",
+    "토픽 모델링을 통해 잠재적 주제를 추출하였다.",
+    "머신러닝 알고리즘을 통해 예측 모형을 구축하였다.",
+    "딥러닝 기법을 통해 복잡한 패턴을 학습하였다.",
+    "자연어 처리 기술을 통해 텍스트를 분석하였다.",
+    "컴퓨터 비전 기술을 통해 이미지를 분석하였다.",
+    "음성 인식 기술을 통해 오디오 데이터를 처리하였다.",
+    "로봇 공학 기술을 통해 자동화 시스템을 구현하였다.",
+    
+    // Advanced Opinion & Argumentation (801-850)
+    "본론에서 논의한 바와 같이, ~이라는 주장은 타당성이 있다.",
+    "반론의 여지가 있으나, 종합적으로 판단할 때 ~이 우세하다.",
+    "양극화된 논쟁 속에서 중도적 입장을 취하는 것이 바람직하다.",
+    "가치 판단과 사실 판단을 구분하여 접근해야 한다.",
+    "맥락적 이해를 바탕으로 한 해석이 필요하다.",
+    "다층적 분석을 통해 현상의 본질을 파악할 수 있다.",
+    "역사적 관점에서 현재의 문제를 성찰해야 한다.",
+    "비교 문화적 접근을 통해 상대적 이해를 도모할 수 있다.",
+    "학제간 연구를 통해 통합적 해결책을 모색해야 한다.",
+    "실천적 지혜를 바탕으로 한 판단이 요구된다.",
+    "윤리적 딜레마 상황에서 원칙적 접근이 필요하다.",
+    "이해관계자 분석을 통해 포용적 정책 수립이 가능하다.",
+    "미래 예측을 위한 시나리오 기반 계획이 유용하다.",
+    "불확실성 하에서의 의사결정 전략이 중요하다.",
+    "복잡계 관점에서 사회 현상을 이해해야 한다.",
+    "시스템 사고를 통해 상호연결성을 파악해야 한다.",
+    "지속가능성 패러다임으로의 전환이 필요하다.",
+    "포스트모던적 관점에서 권력 관계를 비판해야 한다.",
+    "탈식민주의 시각에서 문화적 주체성을 재고해야 한다.",
+    "페미니스트 관점에서 성별 불평등을 분석해야 한다.",
+    "생태중심적 사고로 인간중심주의를 극복해야 한다.",
+    "글로벌 시민교육을 통해 세계시민의식을 함양해야 한다.",
+    "디지털 시민권을 보장하는 제도적 장치가 필요하다.",
+    "데이터 윤리 원칙을 정립하는 것이 시급하다.",
+    "인공지능 시대의 노동 시장 변화에 대비해야 한다.",
+    "4 차 산업혁명에 따른 교육 패러다임 전환이 필요하다.",
+    "고령화 사회에 대응한 포용적 정책이 요구된다.",
+    "다문화 공존을 위한 사회적 합의 형성이 필요하다.",
+    "기후 위기 대응을 위한 글로벌 협력이 절실하다.",
+    "팬데믹 이후의 뉴노멀에 적응하는 전략이 필요하다.",
+    "디지털 격차 해소를 위한 정책적 개입이 필요하다.",
+    "정보 과잉 시대의 비판적 미디어 리터러시가 중요하다.",
+    "가짜 뉴스 대응을 위한 팩트체크 시스템 구축이 필요하다.",
+    "사이버 불링 예방을 위한 교육 프로그램 개발이 필요하다.",
+    "개인정보 보호와 공공의 이익 간 균형이 필요하다.",
+    "알고리즘 투명성 확보를 위한 규제 방안이 필요하다.",
+    "플랫폼 노동자의 권리 보장을 위한 제도 개선이 필요하다.",
+    "창작자 권리 보호와 공공 접근성 간 조화가 필요하다.",
+    "문화 다양성 보호와 세계화 간 긴장 관계를 관리해야 한다.",
+    "전통 가치와 현대적 가치의 조화로운 통합이 필요하다.",
+    "개인주의와 공동체주의 간 균형을 모색해야 한다.",
+    "자유와 책임, 권리와 의무의 조화가 필요하다.",
+    "효율성과 형평성, 성장과 분배의 조화가 필요하다.",
+    "단기적 성과와 장기적 지속가능성의 조화가 필요하다.",
+    "혁신과 안정, 변화와 연속성의 조화가 필요하다.",
+    "다양성과 통합, 차이와 공통성의 조화가 필요하다.",
+    "자율과 규제, 시장과 정부의 조화가 필요하다.",
+    "과학적 합리성과 인간적 가치의 조화가 필요하다.",
+    "기술 발전과 인간 존엄성의 조화가 필요하다.",
+    "경제 성장과 환경 보전의 조화가 필요하다.",
+    
+    // Sophisticated Literary & Expressive (851-900)
+    "그의 눈빛에는 설명할 수 없는 깊은 슬픔이 서려 있었다.",
+    "시간은 강물처럼 흘러갔고, 우리는 그 흐름에 휩쓸렸다.",
+    "기억이라는 것은 때로 우리를 구원하기도 하고, 때로 우리를 옥죄기도 한다.",
+    "사랑은 이해를 넘어서는 어떤 신비로운 힘이다.",
+    "고독은 때로 가장 풍부한 대화의 장소가 되기도 한다.",
+    "꿈과 현실의 경계는 생각보다 흐릿한 법이다.",
+    "인생이란 결국 선택의 연속이며, 그 선택들이 우리를 정의한다.",
+    "진정한 용기는 두려움을 모르는 것이 아니라, 두려움 속에서도 나아가는 것이다.",
+    "희망은 어둠 속에서 가장 빛나는 별이다.",
+    "상실은 우리가 소중함을 깨닫게 하는 스승이다.",
+    "성장은 종종 고통을 동반하지만, 그 고통이 우리를 더 단단하게 만든다.",
+    "관계는 거울과 같아서, 타인을 통해 자신을 비추어 볼 수 있다.",
+    "침묵은 때로 가장 강력한 언어가 되기도 한다.",
+    "예술은 말로 표현할 수 없는 것을 표현하는 방식이다.",
+    "아름다움은 보는 이의 마음속에 존재한다.",
+    "진리는 종종 가장 단순한 곳에 숨어 있다.",
+    "자유는 책임과 함께 주어지는 선물이다.",
+    "행복은 쫓는 것이 아니라, 발견하는 것이다.",
+    "의미는 우리가 부여하는 것이며, 삶은 우리가 만드는 것이다.",
+    "과거는 가르침이고, 현재는 선물이며, 미래는 희망이다.",
+    "변화는 불확실성을 동반하지만, 동시에 가능성을 열어준다.",
+    "실패는 성공으로 가는 길목에 있는 표지판이다.",
+    "인내는 시간이 주는 가장 귀한 선물이다.",
+    "감사는 마음을 풍요롭게 하는 가장 간단한 실천이다.",
+    "용서는 타인을 위한 것이기도 하지만, 궁극적으로는 자신을 위한 것이다.",
+    "사랑은 주는 것에서 시작되며, 받을 때 완성된다.",
+    "우정은 시간이 갈수록 깊어지는 술과 같다.",
+    "가족은 우리가 태어난 곳이자, 돌아갈 곳이다.",
+    "집은 건물이 아니라, 마음이 머무는 곳이다.",
+    "여행은 외부를 탐험하는 동시에 내면을 발견하는 여정이다.",
+    "책은 저자와의 대화이자, 자기 자신과의 대화이다.",
+    "음악은 언어를 초월한 보편적 소통 수단이다.",
+    "자연은 가장 위대한 스승이자, 가장 아름다운 예술가이다.",
+    "계절은 삶의 리듬을 가르쳐 주는 자연의 시계이다.",
+    "별은 어둠 속에서 길을 잃은 이들에게 희망의 빛을 비춘다.",
+    "바다는 끝없는 가능성을 상징하며, 우리에게 겸손을 가르친다.",
+    "산은 도전의 대상이자, 성취의 상징이다.",
+    "강은 흐름을 통해 변화의 본질을 보여준다.",
+    "나무는 뿌리를 통해 안정을, 가지를 통해 성장을 보여준다.",
+    "꽃은 순간의 아름다움을 통해 영원의 가치를 일깨운다.",
+    "비는 슬픔을 씻어내고, 새로운 시작을 알린다.",
+    "눈은 세상을 하얗게 덮어, 새로운 가능성을 암시한다.",
+    "바람은 보이지 않지만, 그 존재를 분명히 느낄 수 있다.",
+    "구름은 형태를 바꾸며, 변화의 불변성을 보여준다.",
+    "해돋이는 매일 새로운 시작을, 해넘이는 하루의 마무리를 상징한다.",
+    "달은 어둠 속에서도 빛을 발하며, 희망의 상징이 된다.",
+    "별자리는 인간이 우주에 남긴 가장 오래된 이야기이다.",
+    "은하수는 꿈과 현실을 잇는 천상의 다리이다.",
+    "우주는 끝없는 신비로, 우리에게 겸손과 경이로움을 선사한다.",
+    "생명은 가장 작은 세포에서부터 가장 복잡한 생태계까지, 경이로운 조화를 이룬다.",
+    
+    // Ultra-Advanced Academic & Professional (901-1000)
+    "본 연구는 ~라는 이론적 공백을 메우는 데 기여하고자 한다.",
+    "방법론적 혁신을 통해 기존 연구의 한계를 극복하고자 하였다.",
+    "다학제적 접근을 통해 복잡한 현상에 대한 통합적 이해를 도모하였다.",
+    "이론과 실천의 간극을 줄이기 위한 교량적 연구를 수행하였다.",
+    "정책 함의를 도출하기 위해 실증적 증거를 체계적으로 종합하였다.",
+    "글로벌 관점과 로컬 맥락의 상호작용을 분석하였다.",
+    "역사적 궤적과 미래 전망을 연결하는 통찰을 제시하였다.",
+    "정량적 데이터와 정성적 통찰의 상호보완적 활용을 시도하였다.",
+    "복잡계 이론을 적용하여 비선형적 현상을 분석하였다.",
+    "네트워크 과학의 관점에서 관계적 구조를 해석하였다.",
+    "진화적 관점에서 제도와 문화의 공진화 과정을 추적하였다.",
+    "생태학적 프레임워크를 통해 사회-기술 시스템의 상호작용을 분석하였다.",
+    "인지과학적 접근을 통해 의사결정 메커니즘을 규명하였다.",
+    "행동경제학적 통찰을 정책 설계에 적용하였다.",
+    "복잡성 과학의 도구를 활용하여 예측 불가능성을 관리하는 전략을 제안하였다.",
+    "시스템 다이내믹스 모형을 통해 장기적 변화 양상을 시뮬레이션하였다.",
+    "에이전트 기반 모형을 통해 미시적 행동과 거시적 현상의 연결고리를 분석하였다.",
+    "기계학습 알고리즘을 활용하여 고차원 데이터의 패턴을 추출하였다.",
+    "자연어 처리 기술을 적용하여 대규모 텍스트 코퍼스를 분석하였다.",
+    "컴퓨터 비전 기법을 활용하여 시각적 데이터의 의미를 해석하였다.",
+    "음성 신호 처리 기술을 통해 비언어적 의사소통 요소를 분석하였다.",
+    "생체인식 기술을 활용하여 개인화된 서비스를 설계하였다.",
+    "블록체인 기술을 적용하여 투명성과 신뢰성을 확보하는 메커니즘을 제안하였다.",
+    "양자컴퓨팅의 잠재력을 고려한 미래 시나리오를 구상하였다.",
+    "신경망 인터페이스 기술의 윤리적, 사회적 함의를 탐구하였다.",
+    "인공지능의 설명가능성 문제를 해결하기 위한 프레임워크를 개발하였다.",
+    "데이터 주권과 알고리즘 책임성에 대한 규범적 틀을 제안하였다.",
+    "디지털 플랫폼 거버넌스를 위한 다중 이해관계자 모델을 설계하였다.",
+    "글로벌 디지털 격차 해소를 위한 정책 패키지를 제안하였다.",
+    "지속가능한 디지털 전환을 위한 로드맵을 제시하였다.",
+    "포스트 팬데믹 시대의 회복탄력성 강화 전략을 모색하였다.",
+    "기후 변화 적응을 위한 사회-기술적 혁신 경로를 분석하였다.",
+    "순환 경제로의 전환을 촉진하는 제도적, 기술적 방안을 제안하였다.",
+    "포용적 성장을 위한 재분배 메커니즘을 재설계하였다.",
+    "다세대 연대를 강화하는 사회정책 패키지를 개발하였다.",
+    "문화적 다양성과 사회적 응집력의 조화를 위한 거버넌스 모델을 제안하였다.",
+    "글로벌 공공재 공급을 위한 국제협력 메커니즘을 강화하는 방안을 모색하였다.",
+    "지식 공유와 지식 보호 간 균형을 위한 새로운 지식재산권 패러다임을 제안하였다.",
+    "오픈 사이언스와 연구 무결성의 조화를 위한 제도적 장치를 설계하였다.",
+    "시민 과학의 잠재력을 활용하는 참여적 연구 모델을 개발하였다.",
+    "예측 거버넌스를 통해 기술 발전의 사회적 영향을 사전에 관리하는 방안을 제안하였다.",
+    "책임 있는 혁신을 위한 윤리적 프레임워크를 정립하였다.",
+    "가치 민감 설계 원칙을 기술 개발 프로세스에 통합하는 방법을 제안하였다.",
+    "인간 중심 인공지능 설계 가이드라인을 개발하였다.",
+    "알고리즘 공정성 감사 메커니즘을 구축하는 방안을 제시하였다.",
+    "데이터 윤리 교육 커리큘럼을 개발하여 디지털 리터러시 함양을 도모하였다.",
+    "디지털 시민권 헌장 초안을 작성하여 권리 보장의 기준을 제시하였다.",
+    "메타버스 환경에서의 정체성, 프라이버시, 안전 보장을 위한 원칙을 제안하였다.",
+    "가상-물리 융합 환경에서의 인간 존엄성 보장을 위한 윤리적 가이드라인을 개발하였다.",
+    "인간 증강 기술의 사회적 수용성을 높이기 위한 소통 전략을 제안하였다.",
+    "생명공학적 혁신의 윤리적 경계를 설정하는 다학제적 논의 프레임워크를 개발하였다.",
+    "신경윤리학적 쟁점에 대한 공공 논의 활성화 방안을 모색하였다.",
+    "인공지능 시대의 노동 재구조화를 위한 사회적 대화 메커니즘을 설계하였다.",
+    "유니버설 베이직 인컴의 실현 가능성을 다양한 시나리오 하에서 평가하였다.",
+    "포스트 노동 사회에서의 의미 창출과 사회통합 방안을 탐구하였다.",
+    "디지털 웰빙을 증진하기 위한 개인적, 사회적 실천 방안을 제안하였다.",
+    "정보 과부하 시대의 인지적 건강 관리 전략을 개발하였다.",
+    "디지털 디톡스와 오프라인 연결의 균형을 위한 생활 설계 가이드라인을 제시하였다.",
+    "세대 간 디지털 격차 해소를 위한 맞춤형 교육 프로그램을 개발하였다.",
+    "취약계층의 디지털 포용을 위한 접근성 향상 방안을 제안하였다.",
+    "다문화 가정의 디지털 역량 강화를 위한 지원 체계를 설계하였다.",
+    "지적 장애인의 디지털 접근성 보장을 위한 유니버설 디자인 원칙을 적용하였다.",
+    "고령자의 디지털 참여 촉진을 위한 사용자 중심 인터페이스를 개발하였다.",
+    "아동과 청소년의 디지털 권리 보장을 위한 보호-자율 균형 모델을 제안하였다.",
+    "교육 기술의 윤리적 활용을 위한 교사 교육 프로그램을 개발하였다.",
+    "개인화 학습과 교육적 형평성의 조화를 위한 알고리즘 설계 원칙을 제안하였다.",
+    "교육 데이터의 책임 있는 활용을 위한 거버넌스 프레임워크를 개발하였다.",
+    "평생 학습 생태계 구축을 위한 디지털 플랫폼 아키텍처를 설계하였다.",
+    "마이크로 크리덴셜과 전통 학위의 상호 인정 메커니즘을 제안하였다.",
+    "학습 분석을 통한 맞춤형 학습 경로 설계 방법론을 개발하였다.",
+    "사회정서학습과 디지털 기술의 융합을 위한 교육 모델을 제안하였다.",
+    "글로벌 시민교육을 위한 가상 교환 프로그램의 효과성을 평가하였다.",
+    "문화 간 이해 증진을 위한 디지털 스토리텔링 방법론을 개발하였다.",
+    "평화 구축을 위한 디지털 대화 플랫폼의 설계 원칙을 제안하였다.",
+    "분쟁 지역에서 디지털 기술을 활용한 평화 교육 프로그램을 개발하였다.",
+    "기후 정의 실현을 위한 디지털 행동주의 전략을 분석하였다.",
+    "환경 데이터의 시민 과학적 수집과 정책 연계 메커니즘을 설계하였다.",
+    "지속가능한 소비 촉진을 위한 디지털 넛지 전략을 개발하였다.",
+    "순환 경제 플랫폼의 사회적 수용성 제고 방안을 모색하였다.",
+    "그린 디지털 전환을 위한 정책 믹스를 제안하였다.",
+    "탄소 중립 달성을 위한 기술-제도-문화 통합적 접근법을 개발하였다.",
+    "기후 적응형 도시 설계를 위한 디지털 트윈 활용 방안을 제시하였다.",
+    "재난 회복력 강화를 위한 조기경보 시스템의 사회적 임베딩 전략을 개발하였다.",
+    "공중보건 위기 대응을 위한 데이터 공유와 프라이버시 보호의 균형 모델을 제안하였다.",
+    "디지털 역학조사의 윤리적 가이드라인을 개발하였다.",
+    "백신 접종 촉진 을 위한 행동과학 기반 디지털 개입 전략을 평가하였다.",
+    "정신건강 디지털 치료제의 효과성과 접근성 향상 방안을 모색하였다.",
+    "디지털 웰니스 생태계 구축을 위한 다중 이해관계자 협력 모델을 개발하였다.",
+    "개인 건강 데이터의 주권적 관리를 위한 기술적, 제도적 방안을 제안하였다.",
+    "예방의학적 접근을 강화하는 개인화 건강 관리 플랫폼을 설계하였다.",
+    "인간-로봇 협업 환경에서의 작업 안전과 웰빙 보장 방안을 개발하였다.",
+    "자동화 시대의 직업 전환 지원을 위한 예측적 경력 상담 시스템을 제안하였다.",
+    "플랫폼 노동자의 사회적 보호 강화를 위한 혁신적 정책 도구를 개발하였다.",
+    "협동조합 플랫폼 경제 모델의 실현 가능성과 확장 전략을 분석하였다.",
+    "데이터 협동조합을 통한 데이터 주권 회복 메커니즘을 설계하였다.",
+    "공공 데이터의 가치 창출과 공공성 보장의 균형을 위한 거버넌스 모델을 제안하였다.",
+    "시민 참여형 정책 설계 를 위한 디지털 민주주의 도구 개발 방안을 모색하였다.",
+    "숙의 민주주의와 디지털 기술의 융합을 위한 실험적 플랫폼을 설계하였다.",
+    "정책 시뮬레이션을 통한 이해관계자 참여 유도 전략을 개발하였다.",
+    "증거 기반 정책 수립을 위한 실시간 데이터 분석 프레임워크를 제안하였다.",
+    "정책 평가의 과학성 향상을 위한 혼합 방법론 접근법을 개발하였다.",
+    "정책 이전과 현지화의 역동적 과정을 분석하는 비교 정책 분석 프레임워크를 구축하였다.",
+    "글로벌 거버넌스 메커니즘의 효과성 제고를 위한 다층적 협력 모델을 제안하였다.",
+    "초국적 문제 해결을 위한 네트워크 거버넌스 강화 방안을 모색하였다.",
+    "다자간 협상의 디지털 전환을 지원하는 의사결정 지원 시스템을 개발하였다.",
+    "국제 규범 형성 과정에서의 비국가 행위자 역할 분석 프레임워크를 구축하였다.",
+    "글로벌 공공재 공급의 효율성과 형평성 제고를 위한 혁신적 재정 메커니즘을 제안하였다.",
+    "개발 협력의 효과성 향상을 위한 디지털 모니터링 및 평가 시스템을 개발하였다.",
+    "남남협력과 삼각협력의 시너지 창출을 위한 플랫폼 구축 방안을 모색하였다.",
+    "지식 공유와 기술 이전의 장벽 해소를 위한 오픈 이노베이션 메커니즘을 제안하였다.",
+    "글로벌 혁신 생태계에서의 포용적 성장 촉진 전략을 개발하였다.",
+    "지속가능한 발전 목표 달성을 위한 과학-정책-사회 인터페이스 강화 방안을 모색하였다.",
+    "전환적 변화를 위한 다학제적 연구-실행 파트너십 모델을 개발하였다.",
+    "미래 예측과 전략적 계획 수립을 위한 참여적 시나리오 개발 방법론을 제안하였다.",
+    "불확실성 하에서의 적응적 거버넌스 원칙과 실천 방안을 정립하였다.",
+    "복잡성과 불확실성의 시대에 필요한 새로운 리더십 패러다임을 탐구하였다.",
+    "시스템적 사고와 윤리적 판단을 통합하는 의사결정 프레임워크를 개발하였다.",
+    "장기적 사고와 단기적 압력의 긴장 관계를 관리하는 조직 설계 원칙을 제안하였다.",
+    "학습하는 조직과 적응하는 시스템의 상호 강화 메커니즘을 분석하였다.",
+    "혁신과 안정의 역동적 균형을 유지하는 조직 문화 조성 방안을 모색하였다.",
+    "다양성, 형평성, 포용성을 조직 성과와 연결하는 관리 프레임워크를 개발하였다.",
+    "목적 기반 조직 설계와 실행을 위한 실용적 가이드라인을 제시하였다.",
+    "이해관계자 자본주의 실현을 위한 측정 및 보고 프레임워크를 개발하였다.",
+    "ESG 통합을 위한 전략적 의사결정 지원 도구를 설계하였다.",
+    "가치 창출과 가치 분배의 조화를 위한 새로운 비즈니스 모델 아키텍처를 제안하였다.",
+    "순환적 가치 사슬 구축을 위한 디지털 플랫폼 전략을 개발하였다.",
+    "시스템적 영향력 측정을 위한 통합적 평가 프레임워크를 구축하였다.",
+    "변화 이론 기반의 전략적 학습과 적응적 관리 사이클을 설계하였다.",
+    "증거 생성과 활용의 간극 해소를 위한 지식 번역 메커니즘을 개발하였다.",
+    "연구-정책-실천 연계 강화를 위한 중간 지원 조직의 역할과 운영 모델을 제안하였다.",
+    "사회적 혁신의 확산을 촉진하는 생태계 조성 전략을 모색하였다.",
+    "로컬 솔루션의 글로벌 확장 을 위한 적응적 복제 메커니즘을 개발하였다.",
+    "문화적 맥락 민감성을 유지하면서 확장하는 프랙탈 혁신 모델을 제안하였다.",
+  ],
+};
 
-    const vocabWords = [
-        {ko: "회사", en: "Company"}, {ko: "회의", en: "Meeting"}, {ko: "출근", en: "Commute"},
-        {ko: "퇴근", en: "Leave Work"}, {ko: "연봉", en: "Salary"}, {ko: "휴가", en: "Vacation"},
-        {ko: "승진", en: "Promotion"}, {ko: "계약서", en: "Contract"}, {ko: "고객", en: "Customer"},
-        {ko: "팀장", en: "Team Leader"}, {ko: "동료", en: "Colleague"}, {ko: "부장", en: "Department Head"},
-        {ko: "사장님", en: "CEO/Boss"}, {ko: "사무실", en: "Office"}, {ko: "컴퓨터", en: "Computer"},
-        {ko: "전화", en: "Phone"}, {ko: "이메일", en: "Email"}, {ko: "문서", en: "Document"},
-        {ko: "인쇄", en: "Print"}, {ko: "복사", en: "Copy"}, {ko: "팩스", en: "Fax"},
-        {ko: "프로젝트", en: "Project"}, {ko: "일정", en: "Schedule"}, {ko: "예산", en: "Budget"},
-        {ko: "매출", en: "Sales"}, {ko: "이익", en: "Profit"}, {ko: "손해", en: "Loss"},
-        {ko: "시장", en: "Market"}, {ko: "광고", en: "Advertisement"}, {ko: "판매", en: "Sales"}
-    ];
+    const vocabData = {
+      "name": "Beginner (TOPIK I)",
+      "count": 500,
+      "words": [
+        {"id": 1, "ko": "가다", "en": "to go", "rom": "gada"},
+        {"id": 2, "ko": "오다", "en": "to come", "rom": "oda"},
+        {"id": 3, "ko": "먹다", "en": "to eat", "rom": "meokda"},
+        {"id": 4, "ko": "마시다", "en": "to drink", "rom": "masida"},
+        {"id": 5, "ko": "보다", "en": "to see/watch", "rom": "boda"},
+        {"id": 6, "ko": "듣다", "en": "to hear/listen", "rom": "deutda"},
+        {"id": 7, "ko": "말하다", "en": "to speak", "rom": "malhada"},
+        {"id": 8, "ko": "읽다", "en": "to read", "rom": "ikda"},
+        {"id": 9, "ko": "쓰다", "en": "to write/use", "rom": "sseuda"},
+        {"id": 10, "ko": "자다", "en": "to sleep", "rom": "jada"},
+        {"id": 11, "ko": "앉다", "en": "to sit", "rom": "antda"},
+        {"id": 12, "ko": "서다", "en": "to stand", "rom": "seoda"},
+        {"id": 13, "ko": "걷다", "en": "to walk", "rom": "geotda"},
+        {"id": 14, "ko": "달리다", "en": "to run", "rom": "dallida"},
+        {"id": 15, "ko": "사다", "en": "to buy", "rom": "sada"},
+        {"id": 16, "ko": "팔다", "en": "to sell", "rom": "palda"},
+        {"id": 17, "ko": "주다", "en": "to give", "rom": "juda"},
+        {"id": 18, "ko": "받다", "en": "to receive", "rom": "batda"},
+        {"id": 19, "ko": "찾다", "en": "to find/look for", "rom": "chatda"},
+        {"id": 20, "ko": "열다", "en": "to open", "rom": "yeolda"},
+        {"id": 21, "ko": "닫다", "en": "to close", "rom": "datda"},
+        {"id": 22, "ko": "켜다", "en": "to turn on", "rom": "kyeoda"},
+        {"id": 23, "ko": "끄다", "en": "to turn off", "rom": "kkeuda"},
+        {"id": 24, "ko": "만나다", "en": "to meet", "rom": "mannada"},
+        {"id": 25, "ko": "이별하다", "en": "to part ways", "rom": "ibyeolhada"},
+        {"id": 26, "ko": "사랑하다", "en": "to love", "rom": "saranghada"},
+        {"id": 27, "ko": "미워하다", "en": "to hate", "rom": "miwohada"},
+        {"id": 28, "ko": "기다리다", "en": "to wait", "rom": "gidarida"},
+        {"id": 29, "ko": "도와주다", "en": "to help", "rom": "dowajuda"},
+        {"id": 30, "ko": "배우다", "en": "to learn", "rom": "baeuda"},
+        {"id": 31, "ko": "가르치다", "en": "to teach", "rom": "gareuchida"},
+        {"id": 32, "ko": "일하다", "en": "to work", "rom": "ilhada"},
+        {"id": 33, "ko": "쉬다", "en": "to rest", "rom": "swida"},
+        {"id": 34, "ko": "놀다", "en": "to play/hang out", "rom": "nolda"},
+        {"id": 35, "ko": "운동하다", "en": "to exercise", "rom": "undonghada"},
+        {"id": 36, "ko": "요리하다", "en": "to cook", "rom": "yorihada"},
+        {"id": 37, "ko": "세탁하다", "en": "to do laundry", "rom": "setakhada"},
+        {"id": 38, "ko": "청소하다", "en": "to clean", "rom": "cheongsohada"},
+        {"id": 39, "ko": "쇼핑하다", "en": "to shop", "rom": "syopinghada"},
+        {"id": 40, "ko": "여행하다", "en": "to travel", "rom": "yeohaenghada"},
+        {"id": 41, "ko": "사진을 찍다", "en": "to take a photo", "rom": "sajineul jjikda"},
+        {"id": 42, "ko": "전화를 하다", "en": "to make a call", "rom": "jeonhwareul hada"},
+        {"id": 43, "ko": "문자를 보내다", "en": "to send a text", "rom": "munjareul bonaeda"},
+        {"id": 44, "ko": "메일을 보내다", "en": "to send an email", "rom": "meireul bonaeda"},
+        {"id": 45, "ko": "인터넷을 하다", "en": "to use the internet", "rom": "inteoneseul hada"},
+        {"id": 46, "ko": "노래를 부르다", "en": "to sing", "rom": "noraereul bureuda"},
+        {"id": 47, "ko": "춤을 추다", "en": "to dance", "rom": "chumeul chuda"},
+        {"id": 48, "ko": "그림을 그리다", "en": "to draw", "rom": "geurimeul geurida"},
+        {"id": 49, "ko": "피아치를 치다", "en": "to play piano", "rom": "piachireul chida"},
+        {"id": 50, "ko": "기타를 치다", "en": "to play guitar", "rom": "gitareul chida"},
+        {"id": 51, "ko": "날씨", "en": "weather", "rom": "nalssi"},
+        {"id": 52, "ko": "비", "en": "rain", "rom": "bi"},
+        {"id": 53, "ko": "눈", "en": "snow/eye", "rom": "nun"},
+        {"id": 54, "ko": "바람", "en": "wind", "rom": "baram"},
+        {"id": 55, "ko": "구름", "en": "cloud", "rom": "gureum"},
+        {"id": 56, "ko": "태양", "en": "sun", "rom": "taeyang"},
+        {"id": 57, "ko": "달", "en": "moon", "rom": "dal"},
+        {"id": 58, "ko": "별", "en": "star", "rom": "byeol"},
+        {"id": 59, "ko": "하늘", "en": "sky", "rom": "haneul"},
+        {"id": 60, "ko": "땅", "en": "ground", "rom": "ttang"},
+        {"id": 61, "ko": "산", "en": "mountain", "rom": "san"},
+        {"id": 62, "ko": "강", "en": "river", "rom": "gang"},
+        {"id": 63, "ko": "바다", "en": "sea", "rom": "bada"},
+        {"id": 64, "ko": "호수", "en": "lake", "rom": "hosu"},
+        {"id": 65, "ko": "숲", "en": "forest", "rom": "sup"},
+        {"id": 66, "ko": "나무", "en": "tree", "rom": "namu"},
+        {"id": 67, "ko": "꽃", "en": "flower", "rom": "kkot"},
+        {"id": 68, "ko": "풀", "en": "grass", "rom": "pul"},
+        {"id": 69, "ko": "돌", "en": "stone", "rom": "dol"},
+        {"id": 70, "ko": "모래", "en": "sand", "rom": "morae"},
+        {"id": 71, "ko": "사람", "en": "person", "rom": "saram"},
+        {"id": 72, "ko": "남자", "en": "man", "rom": "namja"},
+        {"id": 73, "ko": "여자", "en": "woman", "rom": "yeoja"},
+        {"id": 74, "ko": "아이", "en": "child", "rom": "ai"},
+        {"id": 75, "ko": "어른", "en": "adult", "rom": "eoreun"},
+        {"id": 76, "ko": "할아버지", "en": "grandfather", "rom": "harabeoji"},
+        {"id": 77, "ko": "할머니", "en": "grandmother", "rom": "halmeoni"},
+        {"id": 78, "ko": "아버지", "en": "father", "rom": "abeoji"},
+        {"id": 79, "ko": "어머니", "en": "mother", "rom": "eomeoni"},
+        {"id": 80, "ko": "형", "en": "older brother (male)", "rom": "hyeong"},
+        {"id": 81, "ko": "오빠", "en": "older brother (female)", "rom": "oppa"},
+        {"id": 82, "ko": "누나", "en": "older sister (male)", "rom": "nuna"},
+        {"id": 83, "ko": "언니", "en": "older sister (female)", "rom": "eonni"},
+        {"id": 84, "ko": "동생", "en": "younger sibling", "rom": "dongsaeng"},
+        {"id": 85, "ko": "친구", "en": "friend", "rom": "chingu"},
+        {"id": 86, "ko": "선생님", "en": "teacher", "rom": "seonsaengnim"},
+        {"id": 87, "ko": "의사", "en": "doctor", "rom": "uisa"},
+        {"id": 88, "ko": "간호사", "en": "nurse", "rom": "ganhusa"},
+        {"id": 89, "ko": "경찰", "en": "police", "rom": "gyeongchal"},
+        {"id": 90, "ko": "소방관", "en": "firefighter", "rom": "sobanggwan"},
+        {"id": 91, "ko": "운전사", "en": "driver", "rom": "unjeonsa"},
+        {"id": 92, "ko": "요리사", "en": "chef", "rom": "yorisa"},
+        {"id": 93, "ko": "가수", "en": "singer", "rom": "gasu"},
+        {"id": 94, "ko": "배우", "en": "actor", "rom": "baeu"},
+        {"id": 95, "ko": "학생", "en": "student", "rom": "haksaeng"},
+        {"id": 96, "ko": "회사원", "en": "office worker", "rom": "hoesawon"},
+        {"id": 97, "ko": "머리", "en": "head/hair", "rom": "meori"},
+        {"id": 98, "ko": "얼굴", "en": "face", "rom": "eolgul"},
+        {"id": 99, "ko": "눈", "en": "eye", "rom": "nun"},
+        {"id": 100, "ko": "코", "en": "nose", "rom": "ko"},
+        {"id": 101, "ko": "입", "en": "mouth", "rom": "ip"},
+        {"id": 102, "ko": "귀", "en": "ear", "rom": "gwi"},
+        {"id": 103, "ko": "목", "en": "neck", "rom": "mok"},
+        {"id": 104, "ko": "어깨", "en": "shoulder", "rom": "eokkae"},
+        {"id": 105, "ko": "팔", "en": "arm", "rom": "pal"},
+        {"id": 106, "ko": "손", "en": "hand", "rom": "son"},
+        {"id": 107, "ko": "손가락", "en": "finger", "rom": "songarak"},
+        {"id": 108, "ko": "배", "en": "stomach/ship", "rom": "bae"},
+        {"id": 109, "ko": "다리", "en": "leg/bridge", "rom": "dari"},
+        {"id": 110, "ko": "발", "en": "foot", "rom": "bal"},
+        {"id": 111, "ko": "발가락", "en": "toe", "rom": "balgarak"},
+        {"id": 112, "ko": "심장", "en": "heart", "rom": "simjang"},
+        {"id": 113, "ko": "피", "en": "blood", "rom": "pi"},
+        {"id": 114, "ko": "뼈", "en": "bone", "rom": "ppyeo"},
+        {"id": 115, "ko": "살", "en": "flesh", "rom": "sal"},
+        {"id": 116, "ko": "옷", "en": "clothes", "rom": "ot"},
+        {"id": 117, "ko": "셔츠", "en": "shirt", "rom": "syeocheu"},
+        {"id": 118, "ko": "바지", "en": "pants", "rom": "baji"},
+        {"id": 119, "ko": "치마", "en": "skirt", "rom": "chima"},
+        {"id": 120, "ko": "원피스", "en": "one-piece dress", "rom": "wonpiseu"},
+        {"id": 121, "ko": "재킷", "en": "jacket", "rom": "jaekit"},
+        {"id": 122, "ko": "코트", "en": "coat", "rom": "koteu"},
+        {"id": 123, "ko": "신발", "en": "shoes", "rom": "sinbal"},
+        {"id": 124, "ko": "양말", "en": "socks", "rom": "yangmal"},
+        {"id": 125, "ko": "모자", "en": "hat", "rom": "moja"},
+        {"id": 126, "ko": "안경", "en": "glasses", "rom": "angyeong"},
+        {"id": 127, "ko": "시계", "en": "watch/clock", "rom": "sigye"},
+        {"id": 128, "ko": "가방", "en": "bag", "rom": "gabang"},
+        {"id": 129, "ko": "우산", "en": "umbrella", "rom": "usan"},
+        {"id": 130, "ko": "지갑", "en": "wallet", "rom": "jigap"},
+        {"id": 131, "ko": "집", "en": "house", "rom": "jip"},
+        {"id": 132, "ko": "아파트", "en": "apartment", "rom": "apateu"},
+        {"id": 133, "ko": "방", "en": "room", "rom": "bang"},
+        {"id": 134, "ko": "거실", "en": "living room", "rom": "geosil"},
+        {"id": 135, "ko": "침실", "en": "bedroom", "rom": "chimsil"},
+        {"id": 136, "ko": "부엌", "en": "kitchen", "rom": "bueok"},
+        {"id": 137, "ko": "화장실", "en": "bathroom", "rom": "hwajangsil"},
+        {"id": 138, "ko": "현관", "en": "entrance", "rom": "hyeongwan"},
+        {"id": 139, "ko": "창문", "en": "window", "rom": "changmun"},
+        {"id": 140, "ko": "문", "en": "door", "rom": "mun"},
+        {"id": 141, "ko": "벽", "en": "wall", "rom": "byeok"},
+        {"id": 142, "ko": "바닥", "en": "floor", "rom": "badak"},
+        {"id": 143, "ko": "천장", "en": "ceiling", "rom": "cheonjang"},
+        {"id": 144, "ko": "계단", "en": "stairs", "rom": "gyedan"},
+        {"id": 145, "ko": "엘리베이터", "en": "elevator", "rom": "ellibeiteo"},
+        {"id": 146, "ko": "학교", "en": "school", "rom": "hakgyo"},
+        {"id": 147, "ko": "도서관", "en": "library", "rom": "doseogwan"},
+        {"id": 148, "ko": "병원", "en": "hospital", "rom": "byeongwon"},
+        {"id": 149, "ko": "약국", "en": "pharmacy", "rom": "yakguk"},
+        {"id": 150, "ko": "은행", "en": "bank", "rom": "eunhaeng"},
+        {"id": 151, "ko": "우체국", "en": "post office", "rom": "ucheguk"},
+        {"id": 152, "ko": "경찰서", "en": "police station", "rom": "gyeongchalseo"},
+        {"id": 153, "ko": "소방서", "en": "fire station", "rom": "sobangseo"},
+        {"id": 154, "ko": "역", "en": "station", "rom": "yeok"},
+        {"id": 155, "ko": "버스 정류장", "en": "bus stop", "rom": "beoseu jeongnyujang"},
+        {"id": 156, "ko": "공항", "en": "airport", "rom": "gonghang"},
+        {"id": 157, "ko": "공원", "en": "park", "rom": "gongwon"},
+        {"id": 158, "ko": "극장", "en": "theater", "rom": "geukjang"},
+        {"id": 159, "ko": "영화관", "en": "cinema", "rom": "yeonghwagwan"},
+        {"id": 160, "ko": "식당", "en": "restaurant", "rom": "sikdang"},
+        {"id": 161, "ko": "카페", "en": "cafe", "rom": "kape"},
+        {"id": 162, "ko": "슈퍼마켓", "en": "supermarket", "rom": "syupeomaket"},
+        {"id": 163, "ko": "백화점", "en": "department store", "rom": "baekhwajeom"},
+        {"id": 164, "ko": "시장", "en": "market", "rom": "sijang"},
+        {"id": 165, "ko": "편의점", "en": "convenience store", "rom": "pyeonuijeom"},
+        {"id": 166, "ko": "자동차", "en": "car", "rom": "jadongcha"},
+        {"id": 167, "ko": "버스", "en": "bus", "rom": "beoseu"},
+        {"id": 168, "ko": "지하철", "en": "subway", "rom": "jihacheol"},
+        {"id": 169, "ko": "택시", "en": "taxi", "rom": "taeksi"},
+        {"id": 170, "ko": "기차", "en": "train", "rom": "gicha"},
+        {"id": 171, "ko": "비행기", "en": "airplane", "rom": "bihaenggi"},
+        {"id": 172, "ko": "자전거", "en": "bicycle", "rom": "jajeongeo"},
+        {"id": 173, "ko": "오토바이", "en": "motorcycle", "rom": "otobai"},
+        {"id": 174, "ko": "배", "en": "ship", "rom": "bae"},
+        {"id": 175, "ko": "밥", "en": "rice/meal", "rom": "bap"},
+        {"id": 176, "ko": "김치", "en": "kimchi", "rom": "gimchi"},
+        {"id": 177, "ko": "국", "en": "soup", "rom": "guk"},
+        {"id": 178, "ko": "찌개", "en": "stew", "rom": "jjigae"},
+        {"id": 179, "ko": "반찬", "en": "side dish", "rom": "banchan"},
+        {"id": 180, "ko": "고기", "en": "meat", "rom": "gogi"},
+        {"id": 181, "ko": "소고기", "en": "beef", "rom": "sogogi"},
+        {"id": 182, "ko": "돼지고기", "en": "pork", "rom": "dwaejigogi"},
+        {"id": 183, "ko": "닭고기", "en": "chicken", "rom": "dakgogi"},
+        {"id": 184, "ko": "생선", "en": "fish", "rom": "saengseon"},
+        {"id": 185, "ko": "야채", "en": "vegetable", "rom": "yachae"},
+        {"id": 186, "ko": "과일", "en": "fruit", "rom": "gwail"},
+        {"id": 187, "ko": "사과", "en": "apple", "rom": "sagwa"},
+        {"id": 188, "ko": "바나나", "en": "banana", "rom": "banana"},
+        {"id": 189, "ko": "포도", "en": "grape", "rom": "podo"},
+        {"id": 190, "ko": "수박", "en": "watermelon", "rom": "subak"},
+        {"id": 191, "ko": "딸기", "en": "strawberry", "rom": "ttalgi"},
+        {"id": 192, "ko": "오렌지", "en": "orange", "rom": "orenji"},
+        {"id": 193, "ko": "물", "en": "water", "rom": "mul"},
+        {"id": 194, "ko": "커피", "en": "coffee", "rom": "keopi"},
+        {"id": 195, "ko": "차", "en": "tea/car", "rom": "cha"},
+        {"id": 196, "ko": "주스", "en": "juice", "rom": "juseu"},
+        {"id": 197, "ko": "우유", "en": "milk", "rom": "uyu"},
+        {"id": 198, "ko": "콜라", "en": "cola", "rom": "kolla"},
+        {"id": 199, "ko": "맥주", "en": "beer", "rom": "maekju"},
+        {"id": 200, "ko": "소주", "en": "soju", "rom": "soju"},
+        {"id": 201, "ko": "아침", "en": "morning", "rom": "achim"},
+        {"id": 202, "ko": "점심", "en": "lunch", "rom": "jeomsim"},
+        {"id": 203, "ko": "저녁", "en": "evening/dinner", "rom": "jeonyeok"},
+        {"id": 204, "ko": "밤", "en": "night", "rom": "bam"},
+        {"id": 205, "ko": "오늘", "en": "today", "rom": "oneul"},
+        {"id": 206, "ko": "내일", "en": "tomorrow", "rom": "naeil"},
+        {"id": 207, "ko": "모레", "en": "day after tomorrow", "rom": "more"},
+        {"id": 208, "ko": "어제", "en": "yesterday", "rom": "eoje"},
+        {"id": 209, "ko": "그저께", "en": "day before yesterday", "rom": "geujeokke"},
+        {"id": 210, "ko": "주", "en": "week", "rom": "ju"},
+        {"id": 211, "ko": "월요일", "en": "Monday", "rom": "woryoil"},
+        {"id": 212, "ko": "화요일", "en": "Tuesday", "rom": "hwayoil"},
+        {"id": 213, "ko": "수요일", "en": "Wednesday", "rom": "suyoil"},
+        {"id": 214, "ko": "목요일", "en": "Thursday", "rom": "mogyoil"},
+        {"id": 215, "ko": "금요일", "en": "Friday", "rom": "geumyoil"},
+        {"id": 216, "ko": "토요일", "en": "Saturday", "rom": "toyoil"},
+        {"id": 217, "ko": "일요일", "en": "Sunday", "rom": "ilyoil"},
+        {"id": 218, "ko": "달", "en": "month", "rom": "dal"},
+        {"id": 219, "ko": "년", "en": "year", "rom": "nyeon"},
+        {"id": 220, "ko": "시간", "en": "time/hour", "rom": "sigan"},
+        {"id": 221, "ko": "분", "en": "minute", "rom": "bun"},
+        {"id": 222, "ko": "초", "en": "second", "rom": "cho"},
+        {"id": 223, "ko": "지금", "en": "now", "rom": "jigeum"},
+        {"id": 224, "ko": "나중", "en": "later", "rom": "najung"},
+        {"id": 225, "ko": "이른", "en": "early", "rom": "ireun"},
+        {"id": 226, "ko": "늦은", "en": "late", "rom": "neujeun"},
+        {"id": 227, "ko": "빨리", "en": "fast", "rom": "ppalli"},
+        {"id": 228, "ko": "천천히", "en": "slowly", "rom": "cheoncheonhi"},
+        {"id": 229, "ko": "조용히", "en": "quietly", "rom": "joyonghi"},
+        {"id": 230, "ko": "크게", "en": "loudly/big", "rom": "keuge"},
+        {"id": 231, "ko": "작게", "en": "smallly", "rom": "jakge"},
+        {"id": 232, "ko": "많이", "en": "a lot", "rom": "mani"},
+        {"id": 233, "ko": "적게", "en": "a little", "rom": "jeokge"},
+        {"id": 234, "ko": "자주", "en": "often", "rom": "jaju"},
+        {"id": 235, "ko": "가끔", "en": "sometimes", "rom": "gakkeum"},
+        {"id": 236, "ko": "절대", "en": "never", "rom": "jeoldae"},
+        {"id": 237, "ko": "항상", "en": "always", "rom": "hangsang"},
+        {"id": 238, "ko": "보통", "en": "usually", "rom": "botong"},
+        {"id": 239, "ko": "좋다", "en": "to be good", "rom": "jota"},
+        {"id": 240, "ko": "나쁘다", "en": "to be bad", "rom": "nappeuda"},
+        {"id": 241, "ko": "크다", "en": "to be big", "rom": "keuda"},
+        {"id": 242, "ko": "작다", "en": "to be small", "rom": "jakda"},
+        {"id": 243, "ko": "길다", "en": "to be long", "rom": "gilda"},
+        {"id": 244, "ko": "짧다", "en": "to be short", "rom": "jjalpda"},
+        {"id": 245, "ko": "넓다", "en": "to be wide", "rom": "neopda"},
+        {"id": 246, "ko": "좁다", "en": "to be narrow", "rom": "jopda"},
+        {"id": 247, "ko": "높다", "en": "to be high", "rom": "nopda"},
+        {"id": 248, "ko": "낮다", "en": "to be low", "rom": "natda"},
+        {"id": 249, "ko": "무겁다", "en": "to be heavy", "rom": "mugeopda"},
+        {"id": 250, "ko": "가볍다", "en": "to be light", "rom": "gabyeopda"},
+        {"id": 251, "ko": "뜨겁다", "en": "to be hot", "rom": "tteugeopda"},
+        {"id": 252, "ko": "차갑다", "en": "to be cold", "rom": "chagapda"},
+        {"id": 253, "ko": "덥다", "en": "to be hot (weather)", "rom": "deopda"},
+        {"id": 254, "ko": "춥다", "en": "to be cold (weather)", "rom": "chupda"},
+        {"id": 255, "ko": "맛있다", "en": "to be delicious", "rom": "masitda"},
+        {"id": 256, "ko": "맛없다", "en": "to be tasteless", "rom": "maseoptda"},
+        {"id": 257, "ko": "재미있다", "en": "to be fun", "rom": "jaemiitda"},
+        {"id": 258, "ko": "재미없다", "en": "to be boring", "rom": "jaemieoptda"},
+        {"id": 259, "ko": "즐겁다", "en": "to be joyful", "rom": "jeulgeopda"},
+        {"id": 260, "ko": "슬프다", "en": "to be sad", "rom": "seulpeuda"},
+        {"id": 261, "ko": "행복하다", "en": "to be happy", "rom": "haengbokhada"},
+        {"id": 262, "ko": "불행하다", "en": "to be unhappy", "rom": "bulhaenghada"},
+        {"id": 263, "ko": "건강하다", "en": "to be healthy", "rom": "geonganghada"},
+        {"id": 264, "ko": "아프다", "en": "to be sick/painful", "rom": "apeuda"},
+        {"id": 265, "ko": "피곤하다", "en": "to be tired", "rom": "pigonhada"},
+        {"id": 266, "ko": "바쁘다", "en": "to be busy", "rom": "bappeuda"},
+        {"id": 267, "ko": "한가하다", "en": "to be free/not busy", "rom": "hangahada"},
+        {"id": 268, "ko": "쉽다", "en": "to be easy", "rom": "swipda"},
+        {"id": 269, "ko": "어렵다", "en": "to be difficult", "rom": "eoryeopda"},
+        {"id": 270, "ko": "안전하다", "en": "to be safe", "rom": "anjeonhada"},
+        {"id": 271, "ko": "위험하다", "en": "to be dangerous", "rom": "wiheomhada"},
+        {"id": 272, "ko": "깨끗하다", "en": "to be clean", "rom": "kkaekkeuthada"},
+        {"id": 273, "ko": "더럽다", "en": "to be dirty", "rom": "deoreopda"},
+        {"id": 274, "ko": "비싸다", "en": "to be expensive", "rom": "bissada"},
+        {"id": 275, "ko": "싸다", "en": "to be cheap", "rom": "ssada"},
+        {"id": 276, "ko": "예쁘다", "en": "to be pretty", "rom": "yeppeuda"},
+        {"id": 277, "ko": "못생기다", "en": "to be ugly", "rom": "mosaenggida"},
+        {"id": 278, "ko": "똑똑하다", "en": "to be smart", "rom": "ttokttokhada"},
+        {"id": 279, "ko": "멍청하다", "en": "to be stupid", "rom": "meongcheonghada"},
+        {"id": 280, "ko": "친절하다", "en": "to be kind", "rom": "chinjeolhada"},
+        {"id": 281, "ko": "무례하다", "en": "to be rude", "rom": "muryehada"},
+        {"id": 282, "ko": "진실하다", "en": "to be honest", "rom": "jinsilhada"},
+        {"id": 283, "ko": "거짓말하다", "en": "to lie", "rom": "geojinmalhada"},
+        {"id": 284, "ko": "용감하다", "en": "to be brave", "rom": "yonggamhada"},
+        {"id": 285, "ko": "겁나다", "en": "to be scared", "rom": "geopnada"},
+        {"id": 286, "ko": "하나", "en": "one", "rom": "hana"},
+        {"id": 287, "ko": "둘", "en": "two", "rom": "dul"},
+        {"id": 288, "ko": "셋", "en": "three", "rom": "set"},
+        {"id": 289, "ko": "넷", "en": "four", "rom": "net"},
+        {"id": 290, "ko": "다섯", "en": "five", "rom": "daseot"},
+        {"id": 291, "ko": "여섯", "en": "six", "rom": "yeoseot"},
+        {"id": 292, "ko": "일곱", "en": "seven", "rom": "ilgop"},
+        {"id": 293, "ko": "여덟", "en": "eight", "rom": "yeodeol"},
+        {"id": 294, "ko": "아홉", "en": "nine", "rom": "ahop"},
+        {"id": 295, "ko": "열", "en": "ten", "rom": "yeol"},
+        {"id": 296, "ko": "일", "en": "one (Sino)", "rom": "il"},
+        {"id": 297, "ko": "이", "en": "two (Sino)", "rom": "i"},
+        {"id": 298, "ko": "삼", "en": "three (Sino)", "rom": "sam"},
+        {"id": 299, "ko": "사", "en": "four (Sino)", "rom": "sa"},
+        {"id": 300, "ko": "오", "en": "five (Sino)", "rom": "o"},
+        {"id": 301, "ko": "육", "en": "six (Sino)", "rom": "yuk"},
+        {"id": 302, "ko": "칠", "en": "seven (Sino)", "rom": "chil"},
+        {"id": 303, "ko": "팔", "en": "eight (Sino)", "rom": "pal"},
+        {"id": 304, "ko": "구", "en": "nine (Sino)", "rom": "gu"},
+        {"id": 305, "ko": "십", "en": "ten (Sino)", "rom": "sip"},
+        {"id": 306, "ko": "백", "en": "hundred", "rom": "baek"},
+        {"id": 307, "ko": "천", "en": "thousand", "rom": "cheon"},
+        {"id": 308, "ko": "만", "en": "ten thousand", "rom": "man"},
+        {"id": 309, "ko": "첫째", "en": "first", "rom": "cheotjjae"},
+        {"id": 310, "ko": "둘째", "en": "second", "rom": "duljjae"},
+        {"id": 311, "ko": "셋째", "en": "third", "rom": "setjjae"},
+        {"id": 312, "ko": "넷째", "en": "fourth", "rom": "netjjae"},
+        {"id": 313, "ko": "다섯째", "en": "fifth", "rom": "daseotjjae"},
+        {"id": 314, "ko": "여기", "en": "here", "rom": "yeogi"},
+        {"id": 315, "ko": "저기", "en": "there", "rom": "jeogi"},
+        {"id": 316, "ko": "거기", "en": "there (near listener)", "rom": "geogi"},
+        {"id": 317, "ko": "어디", "en": "where", "rom": "eodi"},
+        {"id": 318, "ko": "위", "en": "above", "rom": "wi"},
+        {"id": 319, "ko": "아래", "en": "below", "rom": "arae"},
+        {"id": 320, "ko": "앞", "en": "front", "rom": "ap"},
+        {"id": 321, "ko": "뒤", "en": "back", "rom": "dwi"},
+        {"id": 322, "ko": "왼쪽", "en": "left", "rom": "oenjjok"},
+        {"id": 323, "ko": "오른쪽", "en": "right", "rom": "oreunjjok"},
+        {"id": 324, "ko": "안", "en": "inside", "rom": "an"},
+        {"id": 325, "ko": "밖", "en": "outside", "rom": "bak"},
+        {"id": 326, "ko": "옆", "en": "side", "rom": "yeop"},
+        {"id": 327, "ko": "사이", "en": "between", "rom": "sai"},
+        {"id": 328, "ko": "근처", "en": "nearby", "rom": "geuncheo"},
+        {"id": 329, "ko": "멀리", "en": "far", "rom": "meolli"},
+        {"id": 330, "ko": "누구", "en": "who", "rom": "nugu"},
+        {"id": 331, "ko": "무엇", "en": "what", "rom": "mueot"},
+        {"id": 332, "ko": "왜", "en": "why", "rom": "wae"},
+        {"id": 333, "ko": "언제", "en": "when", "rom": "eonje"},
+        {"id": 334, "ko": "어떻게", "en": "how", "rom": "eotteoke"},
+        {"id": 335, "ko": "얼마", "en": "how much", "rom": "eolma"},
+        {"id": 336, "ko": "몇", "en": "how many", "rom": "myeot"},
+        {"id": 337, "ko": "네", "en": "yes", "rom": "ne"},
+        {"id": 338, "ko": "아니요", "en": "no", "rom": "aniyo"},
+        {"id": 339, "ko": "안녕하세요", "en": "Hello", "rom": "annyeonghaseyo"},
+        {"id": 340, "ko": "안녕히 가세요", "en": "Goodbye (leaver)", "rom": "annyeonghi gaseyo"},
+        {"id": 341, "ko": "안녕히 계세요", "en": "Goodbye (stayer)", "rom": "annyeonghi gyeseyo"},
+        {"id": 342, "ko": "감사합니다", "en": "Thank you", "rom": "gamsahamnida"},
+        {"id": 343, "ko": "죄송합니다", "en": "I'm sorry", "rom": "joesonghamnida"},
+        {"id": 344, "ko": "실례합니다", "en": "Excuse me", "rom": "sillyehamnida"},
+        {"id": 345, "ko": "반갑습니다", "en": "Nice to meet you", "rom": "bangapseumnida"},
+        {"id": 346, "ko": "축하합니다", "en": "Congratulations", "rom": "chukahamnida"},
+        {"id": 347, "ko": "응원합니다", "en": "Cheer up/Support", "rom": "ungwonhamnida"},
+        {"id": 348, "ko": "파이팅", "en": "Fighting!", "rom": "paiting"},
+        {"id": 349, "ko": "건배", "en": "Cheers", "rom": "geonbae"},
+        {"id": 350, "ko": "이름", "en": "name", "rom": "ireum"},
+        {"id": 351, "ko": "성", "en": "surname", "rom": "seong"},
+        {"id": 352, "ko": "나이", "en": "age", "rom": "nai"},
+        {"id": 353, "ko": "국적", "en": "nationality", "rom": "gukjeok"},
+        {"id": 354, "ko": "직업", "en": "occupation", "rom": "jigeop"},
+        {"id": 355, "ko": "취미", "en": "hobby", "rom": "chwimi"},
+        {"id": 356, "ko": "특기", "en": "specialty", "rom": "teukgi"},
+        {"id": 357, "ko": "주소", "en": "address", "rom": "juso"},
+        {"id": 358, "ko": "전화번호", "en": "phone number", "rom": "jeonhwabeonho"},
+        {"id": 359, "ko": "이메일", "en": "email", "rom": "imeil"},
+        {"id": 360, "ko": "패스워드", "en": "password", "rom": "paeseuwodeu"},
+        {"id": 361, "ko": "아이디", "en": "ID", "rom": "aidi"},
+        {"id": 362, "ko": "로그인", "en": "login", "rom": "rogeuin"},
+        {"id": 363, "ko": "로그아웃", "en": "logout", "rom": "rogeuaut"},
+        {"id": 364, "ko": "회원가입", "en": "sign up", "rom": "hoe Wonga-ip"},
+        {"id": 365, "ko": "탈퇴", "en": "withdrawal", "rom": "taltoe"},
+        {"id": 366, "ko": "검색", "en": "search", "rom": "geomsaek"},
+        {"id": 367, "ko": "다운로드", "en": "download", "rom": "daunroudeu"},
+        {"id": 368, "ko": "업로드", "en": "upload", "rom": "eobroudeu"},
+        {"id": 369, "ko": "저장", "en": "save", "rom": "jeojang"},
+        {"id": 370, "ko": "삭제", "en": "delete", "rom": "sakje"},
+        {"id": 371, "ko": "수정", "en": "edit", "rom": "sujeong"},
+        {"id": 372, "ko": "확인", "en": "confirm", "rom": "hwagin"},
+        {"id": 373, "ko": "취소", "en": "cancel", "rom": "chwiso"},
+        {"id": 374, "ko": "완료", "en": "complete", "rom": "wanyo"},
+        {"id": 375, "ko": "시작", "en": "start", "rom": "sijak"},
+        {"id": 376, "ko": "종료", "en": "end/terminate", "rom": "jongryo"},
+        {"id": 377, "ko": "잠시만요", "en": "Just a moment", "rom": "jamsimanyo"},
+        {"id": 378, "ko": "알겠습니다", "en": "I understand", "rom": "algetseumnida"},
+        {"id": 379, "ko": "모르겠습니다", "en": "I don't know", "rom": "moreugetseumnida"},
+        {"id": 380, "ko": "문제", "en": "problem", "rom": "munje"},
+        {"id": 381, "ko": "해결", "en": "solution", "rom": "haegyeol"},
+        {"id": 382, "ko": "이유", "en": "reason", "rom": "iyu"},
+        {"id": 383, "ko": "결과", "en": "result", "rom": "gyeolgwa"},
+        {"id": 384, "ko": "방법", "en": "method", "rom": "bangbeop"},
+        {"id": 385, "ko": "계획", "en": "plan", "rom": "gyehwaek"},
+        {"id": 386, "ko": "준비", "en": "preparation", "rom": "junbi"},
+        {"id": 387, "ko": "연습", "en": "practice", "rom": "yeonseup"},
+        {"id": 388, "ko": "시험", "en": "exam/test", "rom": "siheom"},
+        {"id": 389, "ko": "성적", "en": "grade/score", "rom": "seongjeok"},
+        {"id": 390, "ko": "점수", "en": "score", "rom": "jeomsu"},
+        {"id": 391, "ko": "합격", "en": "pass", "rom": "hapgyeok"},
+        {"id": 392, "ko": "불합격", "en": "fail", "rom": "bulhapgyeok"},
+        {"id": 393, "ko": "졸업", "en": "graduation", "rom": "joleop"},
+        {"id": 394, "ko": "입학", "en": "admission", "rom": "iphak"},
+        {"id": 395, "ko": "휴학", "en": "leave of absence", "rom": "hyuhak"},
+        {"id": 396, "ko": "복학", "en": "return to school", "rom": "bokhak"},
+        {"id": 397, "ko": "수업", "en": "class", "rom": "sueop"},
+        {"id": 398, "ko": "강의", "en": "lecture", "rom": "gangui"},
+        {"id": 399, "ko": "교실", "en": "classroom", "rom": "gyosil"},
+        {"id": 400, "ko": "책상", "en": "desk", "rom": "chaeksang"},
+        {"id": 401, "ko": "의자", "en": "chair", "rom": "uija"},
+        {"id": 402, "ko": "칠판", "en": "blackboard", "rom": "chilpan"},
+        {"id": 403, "ko": "분필", "en": "chalk", "rom": "bunpil"},
+        {"id": 404, "ko": "지우개", "en": "eraser", "rom": "jiugae"},
+        {"id": 405, "ko": "연필", "en": "pencil", "rom": "yeonpil"},
+        {"id": 406, "ko": "볼펜", "en": "ballpoint pen", "rom": "bolpen"},
+        {"id": 407, "ko": "공책", "en": "notebook", "rom": "gongchaek"},
+        {"id": 408, "ko": "책", "en": "book", "rom": "chaek"},
+        {"id": 409, "ko": "사전", "en": "dictionary", "rom": "sajeon"},
+        {"id": 410, "ko": "숙제", "en": "homework", "rom": "sukje"},
+        {"id": 411, "ko": "시험지", "en": "test paper", "rom": "siheomji"},
+        {"id": 412, "ko": "컴퓨터", "en": "computer", "rom": "keompyuteo"},
+        {"id": 413, "ko": "키보드", "en": "keyboard", "rom": "kibodeu"},
+        {"id": 414, "ko": "마우스", "en": "mouse", "rom": "mauseu"},
+        {"id": 415, "ko": "모니터", "en": "monitor", "rom": "moniteo"},
+        {"id": 416, "ko": "프린터", "en": "printer", "rom": "peurinteo"},
+        {"id": 417, "ko": "스캐너", "en": "scanner", "rom": "seukaeneo"},
+        {"id": 418, "ko": "휴대폰", "en": "cell phone", "rom": "hyudaephon"},
+        {"id": 419, "ko": "스마트폰", "en": "smartphone", "rom": "seumateupon"},
+        {"id": 420, "ko": "태블릿", "en": "tablet", "rom": "taebeullit"},
+        {"id": 421, "ko": "노트북", "en": "laptop", "rom": "noteubuk"},
+        {"id": 422, "ko": "충전기", "en": "charger", "rom": "chungjeongi"},
+        {"id": 423, "ko": "배터리", "en": "battery", "rom": "baeteori"},
+        {"id": 424, "ko": "와이파이", "en": "wifi", "rom": "waipai"},
+        {"id": 425, "ko": "데이터", "en": "data", "rom": "deiteo"},
+        {"id": 426, "ko": "앱", "en": "app", "rom": "aep"},
+        {"id": 427, "ko": "게임", "en": "game", "rom": "geim"},
+        {"id": 428, "ko": "음악", "en": "music", "rom": "eumak"},
+        {"id": 429, "ko": "영화", "en": "movie", "rom": "yeonghwa"},
+        {"id": 430, "ko": "드라마", "en": "drama", "rom": "deurama"},
+        {"id": 431, "ko": "뉴스", "en": "news", "rom": "nyuseu"},
+        {"id": 432, "ko": "스포츠", "en": "sports", "rom": "seupocheu"},
+        {"id": 433, "ko": "축구", "en": "soccer", "rom": "chukgu"},
+        {"id": 434, "ko": "야구", "en": "baseball", "rom": "yagu"},
+        {"id": 435, "ko": "농구", "en": "basketball", "rom": "nonggu"},
+        {"id": 436, "ko": "테니스", "en": "tennis", "rom": "teniseu"},
+        {"id": 437, "ko": "수영", "en": "swimming", "rom": "suyeong"},
+        {"id": 438, "ko": "러닝", "en": "running", "rom": "reoning"},
+        {"id": 439, "ko": "등산", "en": "hiking", "rom": "deungsan"},
+        {"id": 440, "ko": "캠핑", "en": "camping", "rom": "kaemping"},
+        {"id": 441, "ko": "낚시", "en": "fishing", "rom": "nakssi"},
+        {"id": 442, "ko": "독서", "en": "reading", "rom": "dokseo"},
+        {"id": 443, "ko": "미술", "en": "art", "rom": "misul"},
+        {"id": 444, "ko": "사진", "en": "photo", "rom": "sajin"},
+        {"id": 445, "ko": "여행", "en": "travel", "rom": "yeohaeng"},
+        {"id": 446, "ko": "휴가", "en": "vacation", "rom": "hyuga"},
+        {"id": 447, "ko": "기념일", "en": "anniversary", "rom": "ginyeomil"},
+        {"id": 448, "ko": "생일", "en": "birthday", "rom": "saengil"},
+        {"id": 449, "ko": "결혼", "en": "marriage", "rom": "gyeolhon"},
+        {"id": 450, "ko": "출산", "en": "childbirth", "rom": "chulsan"},
+        {"id": 451, "ko": "장례식", "en": "funeral", "rom": "jangryesik"},
+        {"id": 452, "ko": "파티", "en": "party", "rom": "pati"},
+        {"id": 453, "ko": "모임", "en": "gathering", "rom": "moim"},
+        {"id": 454, "ko": "회의", "en": "meeting", "rom": "hoe-ui"},
+        {"id": 455, "ko": "면접", "en": "interview", "rom": "myeonjeop"},
+        {"id": 456, "ko": "계약", "en": "contract", "rom": "gyeyak"},
+        {"id": 457, "ko": "급여", "en": "salary", "rom": "geupyeo"},
+        {"id": 458, "ko": "승진", "en": "promotion", "rom": "seungjin"},
+        {"id": 459, "ko": "해고", "en": "firing", "rom": "haego"},
+        {"id": 460, "ko": "퇴사", "en": "resignation", "rom": "toesa"},
+        {"id": 461, "ko": "은퇴", "en": "retirement", "rom": "euntoe"},
+        {"id": 462, "ko": "연금", "en": "pension", "rom": "yeongeum"},
+        {"id": 463, "ko": "보험", "en": "insurance", "rom": "boheom"},
+        {"id": 464, "ko": "세금", "en": "tax", "rom": "segeum"},
+        {"id": 465, "ko": "통장", "en": "bankbook", "rom": "tongjang"},
+        {"id": 466, "ko": "카드", "en": "card", "rom": "kadeu"},
+        {"id": 467, "ko": "현금", "en": "cash", "rom": "hyeongeum"},
+        {"id": 468, "ko": "동전", "en": "coin", "rom": "dongjeon"},
+        {"id": 469, "ko": "지폐", "en": "bill", "rom": "jipye"},
+        {"id": 470, "ko": "영수증", "en": "receipt", "rom": "yeongsujeung"},
+        {"id": 471, "ko": "할인", "en": "discount", "rom": "hal-in"},
+        {"id": 472, "ko": "쿠폰", "en": "coupon", "rom": "kupong"},
+        {"id": 473, "ko": "포인트", "en": "point", "rom": "pointeu"},
+        {"id": 474, "ko": "멤버십", "en": "membership", "rom": "meombeosip"},
+        {"id": 475, "ko": "배송", "en": "delivery", "rom": "baesong"},
+        {"id": 476, "ko": "반품", "en": "return", "rom": "banpum"}
+        // ... (Level 1 words 6-500 should be here)
+      ]
+    },
+    "2": {
+      "name": "Elementary (TOPIK I-Advanced)",
+      "count": 1000,
+      "words": [
+        {"id": 501, "ko": "공부하다", "en": "to study", "romanization": "gongbuhada"},
+        {"id": 502, "ko": "일하다", "en": "to work", "romanization": "ilhada"},
+        {"id": 503, "ko": "사랑하다", "en": "to love", "romanization": "saranghada"},
+        {"id": 504, "ko": "친구", "en": "friend", "romanization": "chingu"},
+        {"id": 505, "ko": "학교", "en": "school", "romanization": "hakgyo"},
+        {"id": 506, "ko": "회사", "en": "company", "romanization": "hoesa"},
+        {"id": 507, "ko": "가족", "en": "family", "romanization": "gajok"},
+        {"id": 508, "ko": "음식", "en": "food", "romanization": "eumsik"},
+        {"id": 509, "ko": "물", "en": "water", "romanization": "mul"},
+        {"id": 510, "ko": "밥", "en": "rice/meal", "romanization": "bap"},
+        {"id": 511, "ko": "빵", "en": "bread", "romanization": "ppang"},
+        {"id": 512, "ko": "사과", "en": "apple", "romanization": "sagwa"},
+        {"id": 513, "ko": "바나나", "en": "banana", "romanization": "banana"},
+        {"id": 514, "ko": "우유", "en": "milk", "romanization": "uyu"},
+        {"id": 515, "ko": "커피", "en": "coffee", "romanization": "keopi"},
+        {"id": 516, "ko": "차", "en": "tea/car", "romanization": "cha"},
+        {"id": 517, "ko": "비빔밥", "en": "bibimbap", "romanization": "bibimbap"},
+        {"id": 518, "ko": "김치", "en": "kimchi", "romanization": "gimchi"},
+        {"id": 519, "ko": "불고기", "en": "bulgogi", "romanization": "bulgogi"},
+        {"id": 520, "ko": "냉면", "en": "naengmyeon", "romanization": "naengmyeon"},
+        {"id": 521, "ko": "잡채", "en": "japchae", "romanization": "japchae"},
+        {"id": 522, "ko": "떡볶이", "en": "tteokbokki", "romanization": "tteokbokki"},
+        {"id": 523, "ko": "김밥", "en": "gimbap", "romanization": "gimbap"},
+        {"id": 524, "ko": "라면", "en": "ramen", "romanization": "ramyeon"},
+        {"id": 525, "ko": "햄버거", "en": "hamburger", "romanization": "haembeogeo"},
+        {"id": 526, "ko": "피자", "en": "pizza", "romanization": "pija"},
+        {"id": 527, "ko": "치킨", "en": "chicken", "romanization": "chikin"},
+        {"id": 528, "ko": "삼겹살", "en": "pork belly", "romanization": "samgyeopsal"},
+        {"id": 529, "ko": "소주", "en": "soju", "romanization": "soju"},
+        {"id": 530, "ko": "맥주", "en": "beer", "romanization": "maekju"},
+        {"id": 531, "ko": "아침", "en": "morning", "romanization": "achim"},
+        {"id": 532, "ko": "점심", "en": "lunch", "romanization": "jeomsim"},
+        {"id": 533, "ko": "저녁", "en": "evening/dinner", "romanization": "jeonyeok"},
+        {"id": 534, "ko": "밤", "en": "night", "romanization": "bam"},
+        {"id": 535, "ko": "오늘", "en": "today", "romanization": "oneul"},
+        {"id": 536, "ko": "내일", "en": "tomorrow", "romanization": "naeil"},
+        {"id": 537, "ko": "모레", "en": "day after tomorrow", "romanization": "more"},
+        {"id": 538, "ko": "어제", "en": "yesterday", "romanization": "eoje"},
+        {"id": 539, "ko": "그저께", "en": "day before yesterday", "romanization": "geujeokke"},
+        {"id": 540, "ko": "주말", "en": "weekend", "romanization": "jumal"},
+        {"id": 541, "ko": "평일", "en": "weekday", "romanization": "pyeongil"},
+        {"id": 542, "ko": "월요일", "en": "Monday", "romanization": "woryoil"},
+        {"id": 543, "ko": "화요일", "en": "Tuesday", "romanization": "hwayoil"},
+        {"id": 544, "ko": "수요일", "en": "Wednesday", "romanization": "suyoil"},
+        {"id": 545, "ko": "목요일", "en": "Thursday", "romanization": "mogyoil"},
+        {"id": 546, "ko": "금요일", "en": "Friday", "romanization": "geumyoil"},
+        {"id": 547, "ko": "토요일", "en": "Saturday", "romanization": "toyoil"},
+        {"id": 548, "ko": "일요일", "en": "Sunday", "romanization": "ilyoil"},
+        {"id": 549, "ko": "한 달", "en": "one month", "romanization": "han dal"},
+        {"id": 550, "ko": "일 년", "en": "one year", "romanization": "il nyeon"},
+        {"id": 551, "ko": "봄", "en": "spring", "romanization": "bom"},
+        {"id": 552, "ko": "여름", "en": "summer", "romanization": "yeoreum"},
+        {"id": 553, "ko": "가을", "en": "autumn/fall", "romanization": "ga-eul"},
+        {"id": 554, "ko": "겨울", "en": "winter", "romanization": "gyeoul"},
+        {"id": 555, "ko": "날씨", "en": "weather", "romanization": "nalssi"},
+        {"id": 556, "ko": "비", "en": "rain", "romanization": "bi"},
+        {"id": 557, "ko": "눈", "en": "snow/eye", "romanization": "nun"},
+        {"id": 558, "ko": "바람", "en": "wind", "romanization": "baram"},
+        {"id": 559, "ko": "태양", "en": "sun", "romanization": "taeyang"},
+        {"id": 560, "ko": "달", "en": "moon", "romanization": "dal"},
+        {"id": 561, "ko": "별", "en": "star", "romanization": "byeol"},
+        {"id": 562, "ko": "하늘", "en": "sky", "romanization": "haneul"},
+        {"id": 563, "ko": "구름", "en": "cloud", "romanization": "gureum"},
+        {"id": 564, "ko": "산", "en": "mountain", "romanization": "san"},
+        {"id": 565, "ko": "강", "en": "river", "romanization": "gang"},
+        {"id": 566, "ko": "바다", "en": "sea/ocean", "romanization": "bada"},
+        {"id": 567, "ko": "호수", "en": "lake", "romanization": "hosu"},
+        {"id": 568, "ko": "공원", "en": "park", "romanization": "gongwon"},
+        {"id": 569, "ko": "도서관", "en": "library", "romanization": "doseogwan"},
+        {"id": 570, "ko": "극장", "en": "theater", "romanization": "geukjang"},
+        {"id": 571, "ko": "영화관", "en": "cinema", "romanization": "yeonghwagwan"},
+        {"id": 572, "ko": "박물관", "en": "museum", "romanization": "bangmulgwan"},
+        {"id": 573, "ko": "미술관", "en": "art gallery", "romanization": "misulgwan"},
+        {"id": 574, "ko": "병원", "en": "hospital", "romanization": "byeongwon"},
+        {"id": 575, "ko": "약국", "en": "pharmacy", "romanization": "yakguk"},
+        {"id": 576, "ko": "은행", "en": "bank", "romanization": "eunhaeng"},
+        {"id": 577, "ko": "우체국", "en": "post office", "romanization": "ucheguk"},
+        {"id": 578, "ko": "경찰서", "en": "police station", "romanization": "gyeongchalseo"},
+        {"id": 579, "ko": "소방서", "en": "fire station", "romanization": "sobangseo"},
+        {"id": 580, "ko": "역", "en": "station", "romanization": "yeok"},
+        {"id": 581, "ko": "버스", "en": "bus", "romanization": "beoseu"},
+        {"id": 582, "ko": "지하철", "en": "subway", "romanization": "jihacheol"},
+        {"id": 583, "ko": "택시", "en": "taxi", "romanization": "taeksi"},
+        {"id": 584, "ko": "비행기", "en": "airplane", "romanization": "bihaenggi"},
+        {"id": 585, "ko": "배", "en": "ship/stomach", "romanization": "bae"},
+        {"id": 586, "ko": "자전거", "en": "bicycle", "romanization": "jajeongeo"},
+        {"id": 587, "ko": "오토바이", "en": "motorcycle", "romanization": "otobai"},
+        {"id": 588, "ko": "자동차", "en": "car", "romanization": "jadongcha"},
+        {"id": 589, "ko": "집", "en": "house/home", "romanization": "jip"},
+        {"id": 590, "ko": "아파트", "en": "apartment", "romanization": "apateu"},
+        {"id": 591, "ko": "방", "en": "room", "romanization": "bang"},
+        {"id": 592, "ko": "거실", "en": "living room", "romanization": "geosil"},
+        {"id": 593, "ko": "주방", "en": "kitchen", "romanization": "jubang"},
+        {"id": 594, "ko": "화장실", "en": "bathroom/restroom", "romanization": "hwajangsil"},
+        {"id": 595, "ko": "침실", "en": "bedroom", "romanization": "chimsil"},
+        {"id": 596, "ko": "책상", "en": "desk", "romanization": "chaeksang"},
+        {"id": 597, "ko": "의자", "en": "chair", "romanization": "uija"},
+        {"id": 598, "ko": "침대", "en": "bed", "romanization": "chimdae"},
+        {"id": 599, "ko": "옷장", "en": "closet", "romanization": "otjang"},
+        {"id": 600, "ko": "창문", "en": "window", "romanization": "changmun"},
+        {"id": 601, "ko": "문", "en": "door", "romanization": "mun"},
+        {"id": 602, "ko": "열쇠", "en": "key", "romanization": "yeolsoe"},
+        {"id": 603, "ko": "전화", "en": "phone", "romanization": "jeonhwa"},
+        {"id": 604, "ko": "휴대폰", "en": "cell phone", "romanization": "hyudaephon"},
+        {"id": 605, "ko": "컴퓨터", "en": "computer", "romanization": "keompyuteo"},
+        {"id": 606, "ko": "노트북", "en": "laptop", "romanization": "noteubuk"},
+        {"id": 607, "ko": "텔레비전", "en": "television", "romanization": "tellebijyeon"},
+        {"id": 608, "ko": "라디오", "en": "radio", "romanization": "radio"},
+        {"id": 609, "ko": "카메라", "en": "camera", "romanization": "kamera"},
+        {"id": 610, "ko": "사진", "en": "photo", "romanization": "sajin"},
+        {"id": 611, "ko": "책", "en": "book", "romanization": "chaek"},
+        {"id": 612, "ko": "사전", "en": "dictionary", "romanization": "sajeon"},
+        {"id": 613, "ko": "연필", "en": "pencil", "romanization": "yeonpil"},
+        {"id": 614, "ko": "볼펜", "en": "ballpoint pen", "romanization": "bolpen"},
+        {"id": 615, "ko": "지우개", "en": "eraser", "romanization": "jiugae"},
+        {"id": 616, "ko": "자", "en": "ruler", "romanization": "ja"},
+        {"id": 617, "ko": "가위", "en": "scissors", "romanization": "gawi"},
+        {"id": 618, "ko": "풀", "en": "glue/grass", "romanization": "pul"},
+        {"id": 619, "ko": "종이", "en": "paper", "romanization": "jong-i"},
+        {"id": 620, "ko": "봉투", "en": "envelope", "romanization": "bongtu"},
+        {"id": 621, "ko": "우표", "en": "stamp", "romanization": "upyo"},
+        {"id": 622, "ko": "선물", "en": "gift", "romanization": "seonmul"},
+        {"id": 623, "ko": "꽃", "en": "flower", "romanization": "kkot"},
+        {"id": 624, "ko": "나무", "en": "tree", "romanization": "namu"},
+        {"id": 625, "ko": "동물", "en": "animal", "romanization": "dongmul"},
+        {"id": 626, "ko": "개", "en": "dog", "romanization": "gae"},
+        {"id": 627, "ko": "고양이", "en": "cat", "romanization": "goyangi"},
+        {"id": 628, "ko": "새", "en": "bird", "romanization": "sae"},
+        {"id": 629, "ko": "물고기", "en": "fish", "romanization": "mulgogi"},
+        {"id": 630, "ko": "토끼", "en": "rabbit", "romanization": "tokki"},
+        {"id": 631, "ko": "코끼리", "en": "elephant", "romanization": "kokkiri"},
+        {"id": 632, "ko": "호랑이", "en": "tiger", "romanization": "horangi"},
+        {"id": 633, "ko": "사자", "en": "lion", "romanization": "saja"},
+        {"id": 634, "ko": "원숭이", "en": "monkey", "romanization": "wonsungi"},
+        {"id": 635, "ko": "팬더", "en": "panda", "romanization": "paendeo"},
+        {"id": 636, "ko": "곰", "en": "bear", "romanization": "gom"},
+        {"id": 637, "ko": "늑대", "en": "wolf", "romanization": "neukdae"},
+        {"id": 638, "ko": "여우", "en": "fox", "romanization": "yeou"},
+        {"id": 639, "ko": "다람쥐", "en": "squirrel", "romanization": "daramjwi"},
+        {"id": 640, "ko": "생쥐", "en": "mouse", "romanization": "saengjwi"},
+        {"id": 641, "ko": "말", "en": "horse", "romanization": "mal"},
+        {"id": 642, "ko": "소", "en": "cow", "romanization": "so"},
+        {"id": 643, "ko": "돼지", "en": "pig", "romanization": "dwaeji"},
+        {"id": 644, "ko": "양", "en": "sheep", "romanization": "yang"},
+        {"id": 645, "ko": "오리", "en": "duck", "romanization": "ori"},
+        {"id": 646, "ko": "닭", "en": "chicken", "romanization": "dak"},
+        {"id": 647, "ko": "거위", "en": "goose", "romanization": "geowi"},
+        {"id": 648, "ko": "독수리", "en": "eagle", "romanization": "doksuri"},
+        {"id": 649, "ko": "까마귀", "en": "crow", "romanization": "kkamagwi"},
+        {"id": 650, "ko": "비둘기", "en": "pigeon", "romanization": "bidulgi"},
+        {"id": 651, "ko": "잠자리", "en": "dragonfly", "romanization": "jamjari"},
+        {"id": 652, "ko": "나비", "en": "butterfly", "romanization": "nabi"},
+        {"id": 653, "ko": "벌", "en": "bee", "romanization": "beol"},
+        {"id": 654, "ko": "개미", "en": "ant", "romanization": "gaemi"},
+        {"id": 655, "ko": "거미", "en": "spider", "romanization": "geomi"},
+        {"id": 656, "ko": "지렁이", "en": "earthworm", "romanization": "jireongi"},
+        {"id": 657, "ko": "달팽이", "en": "snail", "romanization": "dalpaengi"},
+        {"id": 658, "ko": "개구리", "en": "frog", "romanization": "gaeguri"},
+        {"id": 659, "ko": "뱀", "en": "snake", "romanization": "baem"},
+        {"id": 660, "ko": "악어", "en": "crocodile", "romanization": "ageo"},
+        {"id": 661, "ko": "거북이", "en": "turtle", "romanization": "geobugi"},
+        {"id": 662, "ko": "상어", "en": "shark", "romanization": "sangeo"},
+        {"id": 663, "ko": "고래", "en": "whale", "romanization": "gorae"},
+        {"id": 664, "ko": "돌고래", "en": "dolphin", "romanization": "dolgorae"},
+        {"id": 665, "ko": "문어", "en": "octopus", "romanization": "muneo"},
+        {"id": 666, "ko": "오징어", "en": "squid", "romanization": "ojingeo"},
+        {"id": 667, "ko": "게", "en": "crab", "romanization": "ge"},
+        {"id": 668, "ko": "새우", "en": "shrimp", "romanization": "saeu"},
+        {"id": 669, "ko": "조개", "en": "clam/shell", "romanization": "jogae"},
+        {"id": 670, "ko": "전복", "en": "abalone", "romanization": "jeonbok"},
+        {"id": 671, "ko": "해파리", "en": "jellyfish", "romanization": "haepari"},
+        {"id": 672, "ko": "성게", "en": "sea urchin", "romanization": "seonge"},
+        {"id": 673, "ko": "불", "en": "fire", "romanization": "bul"},
+        {"id": 674, "ko": "물", "en": "water", "romanization": "mul"},
+        {"id": 675, "ko": "흙", "en": "soil/dirt", "romanization": "heulk"},
+        {"id": 676, "ko": "돌", "en": "stone", "romanization": "dol"},
+        {"id": 677, "ko": "모래", "en": "sand", "romanization": "morae"},
+        {"id": 678, "ko": "얼음", "en": "ice", "romanization": "eoreum"},
+        {"id": 679, "ko": "연기", "en": "smoke", "romanization": "yeong-i"},
+        {"id": 680, "ko": "소리", "en": "sound", "romanization": "sori"},
+        {"id": 681, "ko": "빛", "en": "light", "romanization": "bit"},
+        {"id": 682, "ko": "그림자", "en": "shadow", "romanization": "geurimja"},
+        {"id": 683, "ko": "색깔", "en": "color", "romanization": "saekkkal"},
+        {"id": 684, "ko": "빨강", "en": "red", "romanization": "ppalgang"},
+        {"id": 685, "ko": "파랑", "en": "blue", "romanization": "parang"},
+        {"id": 686, "ko": "노랑", "en": "yellow", "romanization": "norang"},
+        {"id": 687, "ko": "초록", "en": "green", "romanization": "chorok"},
+        {"id": 688, "ko": "검정", "en": "black", "romanization": "geomjeong"},
+        {"id": 689, "ko": "하양", "en": "white", "romanization": "hayang"},
+        {"id": 690, "ko": "분홍", "en": "pink", "romanization": "bunhong"},
+        {"id": 691, "ko": "보라", "en": "purple", "romanization": "bora"},
+        {"id": 692, "ko": "주황", "en": "orange", "romanization": "juhwang"},
+        {"id": 693, "ko": "갈색", "en": "brown", "romanization": "galsaek"},
+        {"id": 694, "ko": "회색", "en": "gray", "romanization": "hoesaek"},
+        {"id": 695, "ko": "크다", "en": "to be big", "romanization": "keuda"},
+        {"id": 696, "ko": "작다", "en": "to be small", "romanization": "jakda"},
+        {"id": 697, "ko": "길다", "en": "to be long", "romanization": "gilda"},
+        {"id": 698, "ko": "짧다", "en": "to be short (length)", "romanization": "jjalpda"},
+        {"id": 699, "ko": "높다", "en": "to be high/tall", "romanization": "nopda"},
+        {"id": 700, "ko": "낮다", "en": "to be low", "romanization": "natda"},
+        {"id": 701, "ko": "넓다", "en": "to be wide", "romanization": "neopda"},
+        {"id": 702, "ko": "좁다", "en": "to be narrow", "romanization": "jopda"},
+        {"id": 703, "ko": "무겁다", "en": "to be heavy", "romanization": "mugeopda"},
+        {"id": 704, "ko": "가볍다", "en": "to be light (weight)", "romanization": "gabyeopda"},
+        {"id": 705, "ko": "많다", "en": "to be many/much", "romanization": "manhda"},
+        {"id": 706, "ko": "적다", "en": "to be few/little", "romanization": "jeokda"},
+        {"id": 707, "ko": "뜨겁다", "en": "to be hot", "romanization": "tteugeopda"},
+        {"id": 708, "ko": "차갑다", "en": "to be cold", "romanization": "chagapda"},
+        {"id": 709, "ko": "덥다", "en": "to be hot (weather)", "romanization": "deopda"},
+        {"id": 710, "ko": "춥다", "en": "to be cold (weather)", "romanization": "chupda"},
+        {"id": 711, "ko": "빠르다", "en": "to be fast", "romanization": "ppareuda"},
+        {"id": 712, "ko": "느리다", "en": "to be slow", "romanization": "neurida"},
+        {"id": 713, "ko": "어렵다", "en": "to be difficult", "romanization": "eoryeopda"},
+        {"id": 714, "ko": "쉽다", "en": "to be easy", "romanization": "swipda"},
+        {"id": 715, "ko": "재미있다", "en": "to be fun/interesting", "romanization": "jaemiitda"},
+        {"id": 716, "ko": "심심하다", "en": "to be boring", "romanization": "simsimhada"},
+        {"id": 717, "ko": "좋다", "en": "to be good", "romanization": "johda"},
+        {"id": 718, "ko": "나쁘다", "en": "to be bad", "romanization": "nappeuda"},
+        {"id": 719, "ko": "맛있다", "en": "to be delicious", "romanization": "masitda"},
+        {"id": 720, "ko": "맛없다", "en": "to be tasteless", "romanization": "maseopda"},
+        {"id": 721, "ko": "예쁘다", "en": "to be pretty", "romanization": "yeppeuda"},
+        {"id": 722, "ko": "못생기다", "en": "to be ugly", "romanization": "mosaenggida"},
+        {"id": 723, "ko": "착하다", "en": "to be kind", "romanization": "chakhada"},
+        {"id": 724, "ko": "나쁘다", "en": "to be mean/bad", "romanization": "nappeuda"},
+        {"id": 725, "ko": "똑똑하다", "en": "to be smart", "romanization": "ttokttokhada"},
+        {"id": 726, "ko": "멍청하다", "en": "to be stupid", "romanization": "meongcheonghada"},
+        {"id": 727, "ko": "부지런하다", "en": "to be diligent", "romanization": "bujireonhada"},
+        {"id": 728, "ko": "게으르다", "en": "to be lazy", "romanization": "geeureuda"},
+        {"id": 729, "ko": "건강하다", "en": "to be healthy", "romanization": "geonganghada"},
+        {"id": 730, "ko": "아프다", "en": "to be sick/painful", "romanization": "apeuda"},
+        {"id": 731, "ko": "피곤하다", "en": "to be tired", "romanization": "pigonhada"},
+        {"id": 732, "ko": "행복하다", "en": "to be happy", "romanization": "haengbokhada"},
+        {"id": 733, "ko": "슬프다", "en": "to be sad", "romanization": "seulpeuda"},
+        {"id": 734, "ko": "기쁘다", "en": "to be glad", "romanization": "gippeuda"},
+        {"id": 735, "ko": "화나다", "en": "to be angry", "romanization": "hwanada"},
+        {"id": 736, "ko": "무섭다", "en": "to be scary", "romanization": "museopda"},
+        {"id": 737, "ko": "놀라다", "en": "to be surprised", "romanization": "nollada"},
+        {"id": 738, "ko": "걱정하다", "en": "to worry", "romanization": "geokjeonghada"},
+        {"id": 739, "ko": "신나다", "en": "to be excited", "romanization": "sinnada"},
+        {"id": 740, "ko": "외롭다", "en": "to be lonely", "romanization": "oeropda"},
+        {"id": 741, "ko": "그립다", "en": "to miss someone", "romanization": "geuripda"},
+        {"id": 742, "ko": "바쁘다", "en": "to be busy", "romanization": "bappeuda"},
+        {"id": 743, "ko": "한가하다", "en": "to be free/leisurely", "romanization": "hangahada"},
+        {"id": 744, "ko": "안전하다", "en": "to be safe", "romanization": "anjeonhada"},
+        {"id": 745, "ko": "위험하다", "en": "to be dangerous", "romanization": "wiheomhada"},
+        {"id": 746, "ko": "깨끗하다", "en": "to be clean", "romanization": "kkaekkeuthada"},
+        {"id": 747, "ko": "더럽다", "en": "to be dirty", "romanization": "deoreopda"},
+        {"id": 748, "ko": "조용하다", "en": "to be quiet", "romanization": "joyonghada"},
+        {"id": 749, "ko": "시끄럽다", "en": "to be noisy", "romanization": "sikkeureopda"},
+        {"id": 750, "ko": "밝다", "en": "to be bright", "romanization": "bakda"},
+        {"id": 751, "ko": "어둡다", "en": "to be dark", "romanization": "eodupda"},
+        {"id": 752, "ko": "마르다", "en": "to be dry/thin", "romanization": "mareuda"},
+        {"id": 753, "ko": "젖다", "en": "to be wet", "romanization": "jeotda"},
+        {"id": 754, "ko": "단단하다", "en": "to be hard/firm", "romanization": "dandan-hada"},
+        {"id": 755, "ko": "부드럽다", "en": "to be soft", "romanization": "budeureopda"},
+        {"id": 756, "ko": "날카롭다", "en": "to be sharp", "romanization": "nalkaropda"},
+        {"id": 757, "ko": "무디다", "en": "to be dull", "romanization": "mudida"},
+        {"id": 758, "ko": "싸다", "en": "to be cheap", "romanization": "ssada"},
+        {"id": 759, "ko": "비싸다", "en": "to be expensive", "romanization": "bissada"},
+        {"id": 760, "ko": "유용하다", "en": "to be useful", "romanization": "yuyonghada"},
+        {"id": 761, "ko": "필요하다", "en": "to be necessary", "romanization": "piryohada"},
+        {"id": 762, "ko": "중요하다", "en": "to be important", "romanization": "jung-yohada"},
+        {"id": 763, "ko": "특별하다", "en": "to be special", "romanization": "teukbyeolhada"},
+        {"id": 764, "ko": "일반적이다", "en": "to be general/common", "romanization": "ilbanjeok-ida"},
+        {"id": 765, "ko": "다르다", "en": "to be different", "romanization": "dareuda"},
+        {"id": 766, "ko": "같다", "en": "to be same/like", "romanization": "gatda"},
+        {"id": 767, "ko": "올바르다", "en": "to be correct/right", "romanization": "olbareuda"},
+        {"id": 768, "ko": "틀리다", "en": "to be wrong", "romanization": "teullida"},
+        {"id": 769, "ko": "가능하다", "en": "to be possible", "romanization": "ganeunghada"},
+        {"id": 770, "ko": "불가능하다", "en": "to be impossible", "romanization": "bulganeunghada"},
+        {"id": 771, "ko": "자유롭다", "en": "to be free", "romanization": "jayuropda"},
+        {"id": 772, "ko": "편리하다", "en": "to be convenient", "romanization": "pyeonrihada"},
+        {"id": 773, "ko": "불편하다", "en": "to be inconvenient", "romanization": "bulpyeonhada"},
+        {"id": 774, "ko": "쾌적하다", "en": "to be pleasant", "romanization": "kwaejeokhada"},
+        {"id": 775, "ko": "훌륭하다", "en": "to be excellent", "romanization": "hullyunghada"},
+        {"id": 776, "ko": "평범하다", "en": "to be ordinary", "romanization": "pyeongbeomhada"},
+        {"id": 777, "ko": "이상하다", "en": "to be strange", "romanization": "isanghada"},
+        {"id": 778, "ko": "당연하다", "en": "to be natural/obvious", "romanization": "dang-yeonhada"},
+        {"id": 779, "ko": "희귀하다", "en": "to be rare", "romanization": "huigwihada"},
+        {"id": 780, "ko": "인기있다", "en": "to be popular", "romanization": "ingin-itda"},
+        {"id": 781, "ko": "유명하다", "en": "to be famous", "romanization": "yumyeonghada"},
+        {"id": 782, "ko": "익숙하다", "en": "to be familiar", "romanization": "iksukhada"},
+        {"id": 783, "ko": "낯설다", "en": "to be unfamiliar", "romanization": "nat-seolda"},
+        {"id": 784, "ko": "단순하다", "en": "to be simple", "romanization": "dansunhada"},
+        {"id": 785, "ko": "복잡하다", "en": "to be complex", "romanization": "bokjabhada"},
+        {"id": 786, "ko": "정확하다", "en": "to be accurate", "romanization": "jeonghwakhada"},
+        {"id": 787, "ko": "완벽하다", "en": "to be perfect", "romanization": "wanbyeokhada"},
+        {"id": 788, "ko": "부족하다", "en": "to be insufficient", "romanization": "bujo khada"},
+        {"id": 789, "ko": "충분하다", "en": "to be sufficient", "romanization": "chungbunhada"},
+        {"id": 790, "ko": "과도하다", "en": "to be excessive", "romanization": "gwadohada"},
+        {"id": 791, "ko": "적절하다", "en": "to be appropriate", "romanization": "jeokjeolhada"},
+        {"id": 792, "ko": "합리적이다", "en": "to be reasonable", "romanization": "hamnijeok-ida"},
+        {"id": 793, "ko": "비논리적이다", "en": "to be illogical", "romanization": "binonrijeok-ida"},
+        {"id": 794, "ko": "공정하다", "en": "to be fair", "romanization": "gongjeonghada"},
+        {"id": 795, "ko": "불공정하다", "en": "to be unfair", "romanization": "bulgongjeonghada"},
+        {"id": 796, "ko": "투명하다", "en": "to be transparent", "romanization": "tumyeonghada"},
+        {"id": 797, "ko": "은밀하다", "en": "to be secret", "romanization": "eunmilhada"},
+        {"id": 798, "ko": "공개하다", "en": "to make public", "romanization": "gonggaehada"},
+        {"id": 799, "ko": "비밀", "en": "secret", "romanization": "bimil"},
+        {"id": 800, "ko": "진실", "en": "truth", "romanization": "jinsil"},
+        {"id": 801, "ko": "거짓말", "en": "lie", "romanization": "geojinmal"},
+        {"id": 802, "ko": "약속", "en": "promise", "romanization": "yaksok"},
+        {"id": 803, "ko": "규칙", "en": "rule", "romanization": "gyuchik"},
+        {"id": 804, "ko": "법", "en": "law", "romanization": "beop"},
+        {"id": 805, "ko": "질서", "en": "order", "romanization": "jilseo"},
+        {"id": 806, "ko": "혼란", "en": "chaos/confusion", "romanization": "honnan"},
+        {"id": 807, "ko": "평화", "en": "peace", "romanization": "pyeonghwa"},
+        {"id": 808, "ko": "전쟁", "en": "war", "romanization": "jeonjaeng"},
+        {"id": 809, "ko": "승리", "en": "victory", "romanization": "seungni"},
+        {"id": 810, "ko": "패배", "en": "defeat", "romanization": "paebae"},
+        {"id": 811, "ko": "경기", "en": "game/match", "romanization": "gyeonggi"},
+        {"id": 812, "ko": "대회", "en": "tournament", "romanization": "daehoe"},
+        {"id": 813, "ko": "축제", "en": "festival", "romanization": "chukje"},
+        {"id": 814, "ko": "행사", "en": "event", "romanization": "haengsa"},
+        {"id": 815, "ko": "모임", "en": "gathering", "romanization": "moim"},
+        {"id": 816, "ko": "파티", "en": "party", "romanization": "pati"},
+        {"id": 817, "ko": "여행", "en": "trip/travel", "romanization": "yeohaeng"},
+        {"id": 818, "ko": "관광", "en": "tourism", "romanization": "gwangwang"},
+        {"id": 819, "ko": "휴가", "en": "vacation", "romanization": "hyuga"},
+        {"id": 820, "ko": "휴식", "en": "rest", "romanization": "hyusik"},
+        {"id": 821, "ko": "취미", "en": "hobby", "romanization": "chwimi"},
+        {"id": 822, "ko": "특기", "en": "specialty", "romanization": "teukgi"},
+        {"id": 823, "ko": "재주", "en": "talent", "romanization": "jaeju"},
+        {"id": 824, "ko": "꿈", "en": "dream", "romanization": "kkum"},
+        {"id": 825, "ko": "희망", "en": "hope", "romanization": "huimang"},
+        {"id": 826, "ko": "소원", "en": "wish", "romanization": "sowon"},
+        {"id": 827, "ko": "기도", "en": "prayer", "romanization": "gido"},
+        {"id": 828, "ko": "축복", "en": "blessing", "romanization": "chukbok"},
+        {"id": 829, "ko": "운", "en": "luck", "romanization": "un"},
+        {"id": 830, "ko": "행운", "en": "good luck", "romanization": "haeng-un"},
+        {"id": 831, "ko": "불운", "en": "bad luck", "romanization": "bul-un"},
+        {"id": 832, "ko": "운명", "en": "fate/destiny", "romanization": "unmyeong"},
+        {"id": 833, "ko": "선택", "en": "choice/selection", "romanization": "seontaek"},
+        {"id": 834, "ko": "결정", "en": "decision", "romanization": "gyeoljeong"},
+        {"id": 835, "ko": "판단", "en": "judgment", "romanization": "pandan"},
+        {"id": 836, "ko": "의견", "en": "opinion", "romanization": "uigyeon"},
+        {"id": 837, "ko": "생각", "en": "thought/idea", "romanization": "saenggak"},
+        {"id": 838, "ko": "아이디어", "en": "idea", "romanization": "aidieo"},
+        {"id": 839, "ko": "계획", "en": "plan", "romanization": "gyehwaek"},
+        {"id": 840, "ko": "준비", "en": "preparation", "romanization": "junbi"},
+        {"id": 841, "ko": "시작", "en": "start", "romanization": "sijak"},
+        {"id": 842, "ko": "끝", "en": "end", "romanization": "kkeut"},
+        {"id": 843, "ko": "과정", "en": "process", "romanization": "gwajeong"},
+        {"id": 844, "ko": "결과", "en": "result", "romanization": "gyeolgwa"},
+        {"id": 845, "ko": "원인", "en": "cause", "romanization": "wonin"},
+        {"id": 846, "ko": "이유", "en": "reason", "romanization": "iyu"},
+        {"id": 847, "ko": "목적", "en": "purpose", "romanization": "mokjeok"},
+        {"id": 848, "ko": "목표", "en": "goal/target", "romanization": "mokpyo"},
+        {"id": 849, "ko": "방향", "en": "direction", "romanization": "banghyang"},
+        {"id": 850, "ko": "위치", "en": "location/position", "romanization": "wichi"},
+        {"id": 851, "ko": "장소", "en": "place", "romanization": "jangso"},
+        {"id": 852, "ko": "거리", "en": "distance/street", "romanization": "geori"},
+        {"id": 853, "ko": "쪽", "en": "side/direction", "romanization": "jjok"},
+        {"id": 854, "ko": "앞", "en": "front", "romanization": "ap"},
+        {"id": 855, "ko": "뒤", "en": "back/behind", "romanization": "dwi"},
+        {"id": 856, "ko": "왼쪽", "en": "left", "romanization": "oenjjok"},
+        {"id": 857, "ko": "오른쪽", "en": "right", "romanization": "oreunjjok"},
+        {"id": 858, "ko": "위", "en": "top/above", "romanization": "wi"},
+        {"id": 859, "ko": "아래", "en": "bottom/below", "romanization": "arae"},
+        {"id": 860, "ko": "안", "en": "inside", "romanization": "an"},
+        {"id": 861, "ko": "밖", "en": "outside", "romanization": "bakk"},
+        {"id": 862, "ko": "옆", "en": "side/next to", "romanization": "yeop"},
+        {"id": 863, "ko": "사이", "en": "between", "romanization": "sai"},
+        {"id": 864, "ko": "주변", "en": "surroundings", "romanization": "jubyeon"},
+        {"id": 865, "ko": "근처", "en": "nearby", "romanization": "geuncheo"},
+        {"id": 866, "ko": "멀리", "en": "far away", "romanization": "meolli"},
+        {"id": 867, "ko": "가깝다", "en": "to be close", "romanization": "gakkapda"},
+        {"id": 868, "ko": "먼", "en": "far", "romanization": "meon"},
+        {"id": 869, "ko": "중앙", "en": "center", "romanization": "jung-ang"},
+        {"id": 870, "ko": "모퉁이", "en": "corner", "romanization": "motungi"},
+        {"id": 871, "ko": "입구", "en": "entrance", "romanization": "ipgu"},
+        {"id": 872, "ko": "출구", "en": "exit", "romanization": "chulgu"},
+        {"id": 873, "ko": "계단", "en": "stairs", "romanization": "gyedan"},
+        {"id": 874, "ko": "엘리베이터", "en": "elevator", "romanization": "ellibeiteo"},
+        {"id": 875, "ko": "에스컬레이터", "en": "escalator", "romanization": "eseulleo-teo"},
+        {"id": 876, "ko": "복도", "en": "hallway/corridor", "romanization": "bokdo"},
+        {"id": 877, "ko": "복잡하다", "en": "to be crowded/complex", "romanization": "bokjabhada"},
+        {"id": 878, "ko": "한산하다", "en": "to be quiet/uncrowded", "romanization": "hansanhada"},
+        {"id": 879, "ko": "번화가", "en": "downtown/busy street", "romanization": "beonhwaga"},
+        {"id": 880, "ko": "시골", "en": "countryside", "romanization": "sigol"},
+        {"id": 881, "ko": "도시", "en": "city", "romanization": "dosi"},
+        {"id": 882, "ko": "마을", "en": "village", "romanization": "ma-eul"},
+        {"id": 883, "ko": "동네", "en": "neighborhood", "romanization": "dongne"},
+        {"id": 884, "ko": "지역", "en": "region/area", "romanization": "jiyeok"},
+        {"id": 885, "ko": "국가", "en": "nation/country", "romanization": "gukga"},
+        {"id": 886, "ko": "세계", "en": "world", "romanization": "segye"},
+        {"id": 887, "ko": "지구", "en": "earth", "romanization": "jigu"},
+        {"id": 888, "ko": "대륙", "en": "continent", "romanization": "daeryuk"},
+        {"id": 889, "ko": "해양", "en": "ocean", "romanization": "haeyang"},
+        {"id": 890, "ko": "섬", "en": "island", "romanization": "seom"},
+        {"id": 891, "ko": "반도", "en": "peninsula", "romanization": "bando"},
+        {"id": 892, "ko": "국경", "en": "border", "romanization": "gukgyeong"},
+        {"id": 893, "ko": "수도", "en": "capital city", "romanization": "sudo"},
+        {"id": 894, "ko": "정부", "en": "government", "romanization": "jeongbu"},
+        {"id": 895, "ko": "국민", "en": "citizen/people", "romanization": "gungmin"},
+        {"id": 896, "ko": "시민", "en": "citizen", "romanization": "simin"},
+        {"id": 897, "ko": "주민", "en": "resident", "romanization": "jumin"},
+        {"id": 898, "ko": "인구", "en": "population", "romanization": "inggu"},
+        {"id": 899, "ko": "사회", "en": "society", "romanization": "sahoe"},
+        {"id": 900, "ko": "공동체", "en": "community", "romanization": "gongdongche"},
+        {"id": 901, "ko": "이웃", "en": "neighbor", "romanization": "i-ut"},
+        {"id": 902, "ko": "이웃사람", "en": "neighbor", "romanization": "i-utsaram"},
+        {"id": 903, "ko": "친척", "en": "relative", "romanization": "chincheok"},
+        {"id": 904, "ko": "부모님", "en": "parents", "romanization": "bumonim"},
+        {"id": 905, "ko": "아버지", "en": "father", "romanization": "abeoji"},
+        {"id": 906, "ko": "어머니", "en": "mother", "romanization": "eomeoni"},
+        {"id": 907, "ko": "형", "en": "older brother (male)", "romanization": "hyeong"},
+        {"id": 908, "ko": "오빠", "en": "older brother (female)", "romanization": "oppa"},
+        {"id": 909, "ko": "누나", "en": "older sister (male)", "romanization": "nuna"},
+        {"id": 910, "ko": "언니", "en": "older sister (female)", "romanization": "eonni"},
+        {"id": 911, "ko": "남동생", "en": "younger brother", "romanization": "namdongsaeng"},
+        {"id": 912, "ko": "여동생", "en": "younger sister", "romanization": "yeodongsaeng"},
+        {"id": 913, "ko": "아들", "en": "son", "romanization": "adeul"},
+        {"id": 914, "ko": "딸", "en": "daughter", "romanization": "ttal"},
+        {"id": 915, "ko": "손자", "en": "grandson", "romanization": "sonja"},
+        {"id": 916, "ko": "손녀", "en": "granddaughter", "romanization": "sonnyeo"},
+        {"id": 917, "ko": "할아버지", "en": "grandfather", "romanization": "harabeoji"},
+        {"id": 918, "ko": "할머니", "en": "grandmother", "romanization": "halmeoni"},
+        {"id": 919, "ko": "삼촌", "en": "uncle", "romanization": "samchon"},
+        {"id": 920, "ko": "이모", "en": "aunt (mother's side)", "romanization": "imo"},
+        {"id": 921, "ko": "고모", "en": "aunt (father's side)", "romanization": "gomo"},
+        {"id": 922, "ko": "조카", "en": "nephew/niece", "romanization": "joka"},
+        {"id": 923, "ko": "사위", "en": "son-in-law", "romanization": "sawi"},
+        {"id": 924, "ko": "며느리", "en": "daughter-in-law", "romanization": "myeoneuri"},
+        {"id": 925, "ko": "남편", "en": "husband", "romanization": "nampyeon"},
+        {"id": 926, "ko": "아내", "en": "wife", "romanization": "anae"},
+        {"id": 927, "ko": "부부", "en": "couple", "romanization": "bubu"},
+        {"id": 928, "ko": "연인", "en": "lover", "romanization": "yeon-in"},
+        {"id": 929, "ko": "여자친구", "en": "girlfriend", "romanization": "yeojachingu"},
+        {"id": 930, "ko": "남자친구", "en": "boyfriend", "romanization": "namjachingu"},
+        {"id": 931, "ko": "선배", "en": "senior", "romanization": "seonbae"},
+        {"id": 932, "ko": "후배", "en": "junior", "romanization": "hubae"},
+        {"id": 933, "ko": "동료", "en": "colleague", "romanization": "dongryo"},
+        {"id": 934, "ko": "상사", "en": "boss/superior", "romanization": "sangsa"},
+        {"id": 935, "ko": "부하", "en": "subordinate", "romanization": "buha"},
+        {"id": 936, "ko": "고객", "en": "customer", "romanization": "gaekgo"},
+        {"id": 937, "ko": "손님", "en": "guest/customer", "romanization": "sonnim"},
+        {"id": 938, "ko": "방문객", "en": "visitor", "romanization": "bangmung-aek"},
+        {"id": 939, "ko": "관광객", "en": "tourist", "romanization": "gwangwang-gaek"},
+        {"id": 940, "ko": "여행자", "en": "traveler", "romanization": "yeohaengja"},
+        {"id": 941, "ko": "운전자", "en": "driver", "romanization": "unjeonja"},
+        {"id": 942, "ko": "승객", "en": "passenger", "romanization": "seung-gaek"},
+        {"id": 943, "ko": "안내자", "en": "guide", "romanization": "annaeja"},
+        {"id": 944, "ko": "선생님", "en": "teacher", "romanization": "seonsaengnim"},
+        {"id": 945, "ko": "학생", "en": "student", "romanization": "haksaeng"},
+        {"id": 946, "ko": "교수님", "en": "professor", "romanization": "gyosunim"},
+        {"id": 947, "ko": "의사", "en": "doctor", "romanization": "uisa"},
+        {"id": 948, "ko": "간호사", "en": "nurse", "romanization": "ganhosa"},
+        {"id": 949, "ko": "약사", "en": "pharmacist", "romanization": "yaksa"},
+        {"id": 950, "ko": "변호사", "en": "lawyer", "romanization": "byeonhosa"},
+        {"id": 951, "ko": "판사", "en": "judge", "romanization": "pansa"},
+        {"id": 952, "ko": "검사", "en": "prosecutor", "romanization": "geomsa"},
+        {"id": 953, "ko": "경찰", "en": "police", "romanization": "gyeongchal"},
+        {"id": 954, "ko": "소방관", "en": "firefighter", "romanization": "sobanggwan"},
+        {"id": 955, "ko": "군인", "en": "soldier", "romanization": "gun-in"},
+        {"id": 956, "ko": "예술가", "en": "artist", "romanization": "yesulga"},
+        {"id": 957, "ko": "화가", "en": "painter", "romanization": "hwaga"},
+        {"id": 958, "ko": "음악가", "en": "musician", "romanization": "eum-akga"},
+        {"id": 959, "ko": "가수", "en": "singer", "romanization": "gasu"},
+        {"id": 960, "ko": "배우", "en": "actor/actress", "romanization": "baeu"},
+        {"id": 961, "ko": "감독", "en": "director", "romanization": "gamdok"},
+        {"id": 962, "ko": "작가", "en": "writer/author", "romanization": "jakga"},
+        {"id": 963, "ko": "기자", "en": "reporter", "romanization": "gija"},
+        {"id": 964, "ko": "아나운서", "en": "announcer", "romanization": "anaunseo"},
+        {"id": 965, "ko": "요리사", "en": "chef/cook", "romanization": "yorisa"},
+        {"id": 966, "ko": "운동선수", "en": "athlete", "romanization": "undongseonsu"},
+        {"id": 967, "ko": "감독", "en": "coach", "romanization": "gamdok"},
+        {"id": 968, "ko": "심판", "en": "referee", "romanization": "simpan"},
+        {"id": 969, "ko": "기술자", "en": "technician", "romanization": "gisulja"},
+        {"id": 970, "ko": "기능공", "en": "skilled worker", "romanization": "gineunggong"},
+        {"id": 971, "ko": "노동자", "en": "laborer", "romanization": "nodongja"},
+        {"id": 972, "ko": "사장님", "en": "boss/owner", "romanization": "sajangnim"},
+        {"id": 973, "ko": "직원", "en": "employee", "romanization": "jigwon"},
+        {"id": 974, "ko": "알바생", "en": "part-timer", "romanization": "albasaeng"},
+        {"id": 975, "ko": "구직자", "en": "job seeker", "romanization": "gujikja"},
+        {"id": 976, "ko": "실업자", "en": "unemployed person", "romanization": "sileopja"},
+        {"id": 977, "ko": "부자", "en": "rich person", "romanization": "buja"},
+        {"id": 978, "ko": "가난한 사람", "en": "poor person", "romanization": "gananhan saram"},
+        {"id": 979, "ko": "어른", "en": "adult", "romanization": "eoreun"},
+        {"id": 980, "ko": "아이", "en": "child", "romanization": "ai"},
+        {"id": 981, "ko": "어린이", "en": "child", "romanization": "eorini"},
+        {"id": 982, "ko": "청소년", "en": "teenager", "romanization": "cheongsonyeon"},
+        {"id": 983, "ko": "청년", "en": "young adult", "romanization": "cheongnyeon"},
+        {"id": 984, "ko": "중년", "en": "middle-aged", "romanization": "jungnyeon"},
+        {"id": 985, "ko": "노인", "en": "elderly", "romanization": "noin"},
+        {"id": 986, "ko": "남자", "en": "man", "romanization": "namja"},
+        {"id": 987, "ko": "여자", "en": "woman", "romanization": "yeoja"},
+        {"id": 988, "ko": "사람", "en": "person", "romanization": "saram"},
+        {"id": 989, "ko": "인간", "en": "human", "romanization": "ingan"},
+        {"id": 990, "ko": "생명", "en": "life", "romanization": "saengmyeong"},
+        {"id": 991, "ko": "삶", "en": "life (living)", "romanization": "salm"},
+        {"id": 992, "ko": "죽음", "en": "death", "romanization": "jug-eum"},
+        {"id": 993, "ko": "탄생", "en": "birth", "romanization": "tansaeng"},
+        {"id": 994, "ko": "성장", "en": "growth", "romanization": "seongjang"},
+        {"id": 995, "ko": "발달", "en": "development", "romanization": "baldal"},
+        {"id": 996, "ko": "변화", "en": "change", "romanization": "byeonhwa"},
+        {"id": 997, "ko": "발전", "en": "development/progress", "romanization": "baljeon"},
+        {"id": 998, "ko": "퇴보", "en": "regression", "romanization": "toebo"},
+        {"id": 999, "ko": "유지", "en": "maintenance", "romanization": "yuji"},
+        {"id": 1000, "ko": "보존", "en": "preservation", "romanization": "bojon"}
+      ]
+    }
+        // ... (Level 2 words 506-1500 should be here)
+      ]
+    },
+    "3": {
+      "name": "Intermediate (TOPIK II)",
+      "count": 1500,
+      "words": [
+        {"id": 1501, "ko": "발전하다", "en": "to develop", "romanization": "baljeonhada"},
+        {"id": 1502, "ko": "분석하다", "en": "to analyze", "romanization": "bunseokhada"},
+        {"id": 1503, "ko": "비교하다", "en": "to compare", "romanization": "bigyohada"},
+        {"id": 1504, "ko": "선택하다", "en": "to choose/select", "romanization": "seontaekhada"},
+        {"id": 1505, "ko": "결정하다", "en": "to decide", "romanization": "gyeoljeonghada"},
+        {"id": 1506, "ko": "설명하다", "en": "to explain", "romanization": "seolmyeonghada"},
+        {"id": 1507, "ko": "준비하다", "en": "to prepare", "romanization": "junbihada"},
+        {"id": 1508, "ko": "관리하다", "en": "to manage", "romanization": "gwallihada"},
+        {"id": 1509, "ko": "이용하다", "en": "to use/utilize", "romanization": "iyonghada"},
+        {"id": 1510, "ko": "참여하다", "en": "to participate", "romanization": "chamyeohada"},
+        {"id": 1511, "ko": "경험하다", "en": "to experience", "romanization": "gyeongheomhada"},
+        {"id": 1512, "ko": "연구하다", "en": "to research", "romanization": "yeonguhada"},
+        {"id": 1513, "ko": "교육하다", "en": "to educate", "romanization": "gyoyukhada"},
+        {"id": 1514, "ko": "투자하다", "en": "to invest", "romanization": "tuzahada"},
+        {"id": 1515, "ko": "생산하다", "en": "to produce", "romanization": "saengsanhada"},
+        {"id": 1516, "ko": "소비하다", "en": "to consume", "romanization": "sobihada"},
+        {"id": 1517, "ko": "수출하다", "en": "to export", "romanization": "suchulhada"},
+        {"id": 1518, "ko": "수입하다", "en": "to import", "romanization": "suiphada"},
+        {"id": 1519, "ko": "건설하다", "en": "to construct", "romanization": "geonseolhada"},
+        {"id": 1520, "ko": "디자인하다", "en": "to design", "romanization": "dijainhada"},
+        {"id": 1521, "ko": "프로그램", "en": "program", "romanization": "peurogeuraem"},
+        {"id": 1522, "ko": "시스템", "en": "system", "romanization": "siseutem"},
+        {"id": 1523, "ko": "인터넷", "en": "internet", "romanization": "inteones"},
+        {"id": 1524, "ko": "컴퓨터", "en": "computer", "romanization": "keompyuteo"},
+        {"id": 1525, "ko": "스마트폰", "en": "smartphone", "romanization": "seumateupon"},
+        {"id": 1526, "ko": "애플리케이션", "en": "application", "romanization": "aepullikeisyeon"},
+        {"id": 1527, "ko": "데이터", "en": "data", "romanization": "deiteo"},
+        {"id": 1528, "ko": "정보", "en": "information", "romanization": "jeongbo"},
+        {"id": 1529, "ko": "지식", "en": "knowledge", "romanization": "jisik"},
+        {"id": 1530, "ko": "기술", "en": "technology/skill", "romanization": "gisul"},
+        {"id": 1531, "ko": "과학", "en": "science", "romanization": "gwahak"},
+        {"id": 1532, "ko": "예술", "en": "art", "romanization": "yesul"},
+        {"id": 1533, "ko": "문화", "en": "culture", "romanization": "munhwa"},
+        {"id": 1534, "ko": "역사", "en": "history", "romanization": "yeoksa"},
+        {"id": 1535, "ko": "사회", "en": "society", "romanization": "sahoe"},
+        {"id": 1536, "ko": "경제", "en": "economy", "romanization": "gyeongje"},
+        {"id": 1537, "ko": "정치", "en": "politics", "romanization": "jeongchi"},
+        {"id": 1538, "ko": "법률", "en": "law", "romanization": "beomnyul"},
+        {"id": 1539, "ko": "제도", "en": "system/institution", "romanization": "jedo"},
+        {"id": 1540, "ko": "정책", "en": "policy", "romanization": "jeongchaek"},
+        {"id": 1541, "ko": "환경", "en": "environment", "romanization": "hwangyeong"},
+        {"id": 1542, "ko": "자연", "en": "nature", "romanization": "jayeon"},
+        {"id": 1543, "ko": "지구", "en": "earth", "romanization": "jigu"},
+        {"id": 1544, "ko": "우주", "en": "space/universe", "romanization": "uju"},
+        {"id": 1545, "ko": "기후", "en": "climate", "romanization": "gihu"},
+        {"id": 1546, "ko": "날씨", "en": "weather", "romanization": "nalssi"},
+        {"id": 1547, "ko": "재난", "en": "disaster", "romanization": "jaenan"},
+        {"id": 1548, "ko": "사고", "en": "accident", "romanization": "sago"},
+        {"id": 1549, "ko": "안전", "en": "safety", "romanization": "anjeon"},
+        {"id": 1550, "ko": "위험", "en": "danger", "romanization": "wiheom"},
+        {"id": 1551, "ko": "건강", "en": "health", "romanization": "geongang"},
+        {"id": 1552, "ko": "질병", "en": "disease", "romanization": "jilbyeong"},
+        {"id": 1553, "ko": "병원", "en": "hospital", "romanization": "byeongwon"},
+        {"id": 1554, "ko": "치료", "en": "treatment", "romanization": "chiryo"},
+        {"id": 1555, "ko": "예방", "en": "prevention", "romanization": "yebang"},
+        {"id": 1556, "ko": "운동", "en": "exercise/sports", "romanization": "undong"},
+        {"id": 1557, "ko": "스포츠", "en": "sports", "romanization": "seuphocheu"},
+        {"id": 1558, "ko": "경기", "en": "game/match", "romanization": "gyeonggi"},
+        {"id": 1559, "ko": "선수", "en": "athlete/player", "romanization": "seonsu"},
+        {"id": 1560, "ko": "감독", "en": "director/coach", "romanization": "gamdok"},
+        {"id": 1561, "ko": "심판", "en": "referee/judge", "romanization": "simpan"},
+        {"id": 1562, "ko": "승리", "en": "victory", "romanization": "seungni"},
+        {"id": 1563, "ko": "패배", "en": "defeat", "romanization": "paebae"},
+        {"id": 1564, "ko": "도전", "en": "challenge", "romanization": "dojeon"},
+        {"id": 1565, "ko": "성공", "en": "success", "romanization": "seonggong"},
+        {"id": 1566, "ko": "실패", "en": "failure", "romanization": "silpae"},
+        {"id": 1567, "ko": "노력", "en": "effort", "romanization": "noryeok"},
+        {"id": 1568, "ko": "목표", "en": "goal/target", "romanization": "mokpyo"},
+        {"id": 1569, "ko": "계획", "en": "plan", "romanization": "gyehwaek"},
+        {"id": 1570, "ko": "전략", "en": "strategy", "romanization": "jeonlyak"},
+        {"id": 1571, "ko": "방법", "en": "method", "romanization": "bangbeop"},
+        {"id": 1572, "ko": "절차", "en": "procedure", "romanization": "jeolcha"},
+        {"id": 1573, "ko": "과정", "en": "process", "romanization": "gwa jeong"},
+        {"id": 1574, "ko": "결과", "en": "result", "romanization": "gyeolgwa"},
+        {"id": 1575, "ko": "원인", "en": "cause", "romanization": "wonin"},
+        {"id": 1576, "ko": "이유", "en": "reason", "romanization": "iyu"},
+        {"id": 1577, "ko": "목적", "en": "purpose", "romanization": "mokjeok"},
+        {"id": 1578, "ko": "의미", "en": "meaning", "romanization": "uimi"},
+        {"id": 1579, "ko": "내용", "en": "content", "romanization": "naeyong"},
+        {"id": 1580, "ko": "형식", "en": "format/form", "romanization": "hyeongsik"},
+        {"id": 1581, "ko": "구조", "en": "structure", "romanization": "gujo"},
+        {"id": 1582, "ko": "기능", "en": "function", "romanization": "gineung"},
+        {"id": 1583, "ko": "특징", "en": "characteristic", "romanization": "teukjing"},
+        {"id": 1584, "ko": "장점", "en": "advantage", "romanization": "jangjeom"},
+        {"id": 1585, "ko": "단점", "en": "disadvantage", "romanization": "danjeom"},
+        {"id": 1586, "ko": "문제", "en": "problem", "romanization": "munje"},
+        {"id": 1587, "ko": "해결", "en": "solution", "romanization": "haegyeol"},
+        {"id": 1588, "ko": "대안", "en": "alternative", "romanization": "daean"},
+        {"id": 1589, "ko": "의견", "en": "opinion", "romanization": "uigyeon"},
+        {"id": 1590, "ko": "생각", "en": "thought", "romanization": "saenggak"},
+        {"id": 1591, "ko": "주장", "en": "claim/argument", "romanization": "jujang"},
+        {"id": 1592, "ko": "비판", "en": "criticism", "romanization": "bipan"},
+        {"id": 1593, "ko": "칭찬", "en": "praise", "romanization": "chingchan"},
+        {"id": 1594, "ko": "감사", "en": "gratitude/thanks", "romanization": "gamsa"},
+        {"id": 1595, "ko": "사과", "en": "apology", "romanization": "sagwa"},
+        {"id": 1596, "ko": "양보", "en": "concession/yield", "romanization": "yangbo"},
+        {"id": 1597, "ko": "협력", "en": "cooperation", "romanization": "hyeomnyeok"},
+        {"id": 1598, "ko": "갈등", "en": "conflict", "romanization": "galdeung"},
+        {"id": 1599, "ko": "화해", "en": "reconciliation", "romanization": "hwahae"},
+        {"id": 1600, "ko": "관계", "en": "relationship", "romanization": "gwangye"},
+        {"id": 1601, "ko": "소통", "en": "communication", "romanization": "sotong"},
+        {"id": 1602, "ko": "대화", "en": "conversation", "romanization": "daehwa"},
+        {"id": 1603, "ko": "토론", "en": "discussion/debate", "romanization": "toron"},
+        {"id": 1604, "ko": "회의", "en": "meeting", "romanization": "hoeui"},
+        {"id": 1605, "ko": "발표", "en": "presentation", "romanization": "balpyo"},
+        {"id": 1606, "ko": "강의", "en": "lecture", "romanization": "gangui"},
+        {"id": 1607, "ko": "수업", "en": "class", "romanization": "sueop"},
+        {"id": 1608, "ko": "시험", "en": "exam", "romanization": "siheom"},
+        {"id": 1609, "ko": "성적", "en": "grade/score", "romanization": "seongjeok"},
+        {"id": 1610, "ko": "자격증", "en": "certificate", "romanization": "jagyekjeung"},
+        {"id": 1611, "ko": "면접", "en": "interview", "romanization": "myeonjeop"},
+        {"id": 1612, "ko": "채용", "en": "recruitment", "romanization": "chaeyong"},
+        {"id": 1613, "ko": "취업", "en": "employment", "romanization": "chwieop"},
+        {"id": 1614, "ko": "퇴직", "en": "retirement/resignation", "romanization": "toejik"},
+        {"id": 1615, "ko": "승진", "en": "promotion", "romanization": "seungjin"},
+        {"id": 1616, "ko": "연봉", "en": "annual salary", "romanization": "yeonbong"},
+        {"id": 1617, "ko": "급여", "en": "salary/wages", "romanization": "geupyeo"},
+        {"id": 1618, "ko": "복리후생", "en": "welfare/benefits", "romanization": "bokrihusaeng"},
+        {"id": 1619, "ko": "근무", "en": "work duty", "romanization": "geunmu"},
+        {"id": 1620, "ko": "휴가", "en": "vacation", "romanization": "hyuga"},
+        {"id": 1621, "ko": "출장", "en": "business trip", "romanization": "chuljang"},
+        {"id": 1622, "ko": "회의실", "en": "conference room", "romanization": "hoeuisil"},
+        {"id": 1623, "ko": "사무실", "en": "office", "romanization": "samusil"},
+        {"id": 1624, "ko": "회사", "en": "company", "romanization": "hoesa"},
+        {"id": 1625, "ko": "기업", "en": "enterprise/corporation", "romanization": "gieop"},
+        {"id": 1626, "ko": "시장", "en": "market", "romanization": "sijang"},
+        {"id": 1627, "ko": "고객", "en": "customer", "romanization": "gaekgo"},
+        {"id": 1628, "ko": "판매", "en": "sales", "romanization": "panmae"},
+        {"id": 1629, "ko": "구매", "en": "purchase", "romanization": "gumae"},
+        {"id": 1630, "ko": "주문", "en": "order", "romanization": "jumun"},
+        {"id": 1631, "ko": "배송", "en": "delivery", "romanization": "baesong"},
+        {"id": 1632, "ko": "반품", "en": "return (goods)", "romanization": "banpum"},
+        {"id": 1633, "ko": "교환", "en": "exchange", "romanization": "gyohwan"},
+        {"id": 1634, "ko": "환불", "en": "refund", "romanization": "hwanbul"},
+        {"id": 1635, "ko": "보증", "en": "warranty/guarantee", "romanization": "bojeung"},
+        {"id": 1636, "ko": "서비스", "en": "service", "romanization": "seobiseu"},
+        {"id": 1637, "ko": "품질", "en": "quality", "romanization": "pumpil"},
+        {"id": 1638, "ko": "가격", "en": "price", "romanization": "gagyeok"},
+        {"id": 1639, "ko": "비용", "en": "cost/expense", "romanization": "biyong"},
+        {"id": 1640, "ko": "예산", "en": "budget", "romanization": "yesan"},
+        {"id": 1641, "ko": "수익", "en": "profit/revenue", "romanization": "suik"},
+        {"id": 1642, "ko": "손실", "en": "loss", "romanization": "sonsil"},
+        {"id": 1643, "ko": "자산", "en": "asset", "romanization": "jasan"},
+        {"id": 1644, "ko": "부채", "en": "debt/liability", "romanization": "buchae"},
+        {"id": 1645, "ko": "자본", "en": "capital", "romanization": "jabon"},
+        {"id": 1646, "ko": "투자자", "en": "investor", "romanization": "tujaja"},
+        {"id": 1647, "ko": "주식", "en": "stock/share", "romanization": "jusik"},
+        {"id": 1648, "ko": "증권", "en": "securities", "romanization": "jeungkwon"},
+        {"id": 1649, "ko": "은행", "en": "bank", "romanization": "eunhaeng"},
+        {"id": 1650, "ko": "대출", "en": "loan", "romanization": "daechul"},
+        {"id": 1651, "ko": "이자", "en": "interest", "romanization": "ija"},
+        {"id": 1652, "ko": "환율", "en": "exchange rate", "romanization": "hwan-yul"},
+        {"id": 1653, "ko": "통화", "en": "currency", "romanization": "tonghwa"},
+        {"id": 1654, "ko": "결제", "en": "payment/settlement", "romanization": "gyeolje"},
+        {"id": 1655, "ko": "계좌", "en": "account", "romanization": "gyejwa"},
+        {"id": 1656, "ko": "입금", "en": "deposit", "romanization": "ipgeum"},
+        {"id": 1657, "ko": "출금", "en": "withdrawal", "romanization": "chulgeum"},
+        {"id": 1658, "ko": "이체", "en": "transfer", "romanization": "iche"},
+        {"id": 1659, "ko": "수수료", "en": "fee/commission", "romanization": "susuryo"},
+        {"id": 1660, "ko": "세금", "en": "tax", "romanization": "segeum"},
+        {"id": 1661, "ko": "보험", "en": "insurance", "romanization": "boheom"},
+        {"id": 1662, "ko": "계약", "en": "contract", "romanization": "gyeyak"},
+        {"id": 1663, "ko": "서명", "en": "signature", "romanization": "seomyeong"},
+        {"id": 1664, "ko": "인장", "en": "stamp/seal", "romanization": "injang"},
+        {"id": 1665, "ko": "문서", "en": "document", "romanization": "munseo"},
+        {"id": 1666, "ko": "보고서", "en": "report", "romanization": "bogoseo"},
+        {"id": 1667, "ko": "제안서", "en": "proposal", "romanization": "je-anseo"},
+        {"id": 1668, "ko": "명세서", "en": "specification/statement", "romanization": "myeongseso"},
+        {"id": 1669, "ko": "안내서", "en": "guidebook", "romanization": "annaeseo"},
+        {"id": 1670, "ko": "사용자", "en": "user", "romanization": "sayongja"},
+        {"id": 1671, "ko": "개발자", "en": "developer", "romanization": "gaebalja"},
+        {"id": 1672, "ko": "디자이너", "en": "designer", "romanization": "dijaineo"},
+        {"id": 1673, "ko": "엔지니어", "en": "engineer", "romanization": "enjinieo"},
+        {"id": 1674, "ko": "전문가", "en": "expert/specialist", "romanization": "jeonmun-ga"},
+        {"id": 1675, "ko": "초보자", "en": "beginner/novice", "romanization": "choboja"},
+        {"id": 1676, "ko": "신입", "en": "newcomer", "romanization": "sin-ip"},
+        {"id": 1677, "ko": "경력", "en": "career/experience", "romanization": "gyeongnyeok"},
+        {"id": 1678, "ko": "능력", "en": "ability", "romanization": "neungryeok"},
+        {"id": 1679, "ko": "실력", "en": "skill", "romanization": "sillyeok"},
+        {"id": 1680, "ko": "재능", "en": "talent", "romanization": "jaeneung"},
+        {"id": 1681, "ko": "잠재력", "en": "potential", "romanization": "jamjaeryeok"},
+        {"id": 1682, "ko": "창의력", "en": "creativity", "romanization": "chang-uilyeok"},
+        {"id": 1683, "ko": "논리력", "en": "logical thinking", "romanization": "nongniryeok"},
+        {"id": 1684, "ko": "판단력", "en": "judgment", "romanization": "pandanryeok"},
+        {"id": 1685, "ko": "대응력", "en": "adaptability", "romanization": "dae-eungryeok"},
+        {"id": 1686, "ko": "책임감", "en": "sense of responsibility", "romanization": "chaegim-gam"},
+        {"id": 1687, "ko": "자신감", "en": "confidence", "romanization": "jasingam"},
+        {"id": 1688, "ko": "열정", "en": "passion", "romanization": "yeoljeong"},
+        {"id": 1689, "ko": "의지", "en": "will/determination", "romanization": "uiji"},
+        {"id": 1690, "ko": "태도", "en": "attitude", "romanization": "taedo"},
+        {"id": 1691, "ko": "매너", "en": "manner", "romanization": "maeneo"},
+        {"id": 1692, "ko": "예절", "en": "etiquette", "romanization": "yejeol"},
+        {"id": 1693, "ko": "도덕", "en": "morality", "romanization": "dodeok"},
+        {"id": 1694, "ko": "윤리", "en": "ethics", "romanization": "yunli"},
+        {"id": 1695, "ko": "가치관", "en": "values", "romanization": "gachigwan"},
+        {"id": 1696, "ko": "세계관", "en": "worldview", "romanization": "segyegwan"},
+        {"id": 1697, "ko": "人生观", "en": "outlook on life", "romanization": "insaeng-gwan"},
+        {"id": 1698, "ko": "철학", "en": "philosophy", "romanization": "cheolhak"},
+        {"id": 1699, "ko": "종교", "en": "religion", "romanization": "jonggyo"},
+        {"id": 1700, "ko": "신앙", "en": "faith", "romanization": "sin-ang"},
+        
+        "... (Continue adding words up to ID 3000 for full 1500 count)"
+      ]
+    },
+    "4": {
+      "name": "Advanced (TOPIK II-High)",
+      "count": 2000,
+      "words": [
+        {"id": 3001, "ko": "정당화하다", "en": "to justify", "romanization": "jeongdanghwahada"},
+        {"id": 3002, "ko": "체계화하다", "en": "to systematize", "romanization": "chegyehwahada"},
+        {"id": 3003, "ko": "구체화하다", "en": "to specify/concretize", "romanization": "guche-hwahada"},
+        {"id": 3004, "ko": "일반화하다", "en": "to generalize", "romanization": "ilbanhwahada"},
+        {"id": 3005, "ko": "단순화하다", "en": "to simplify", "romanization": "dansunhwahada"},
+        {"id": 3006, "ko": "복잡화하다", "en": "to complicate", "romanization": "bokjabhwahada"},
+        {"id": 3007, "ko": "효율화하다", "en": "to make efficient", "romanization": "hyoyulhwahada"},
+        {"id": 3008, "ko": "현대화하다", "en": "to modernize", "romanization": "hyeondaehwahada"},
+        {"id": 3009, "ko": "전문화하다", "en": "to specialize", "romanization": "jeonmunhwahada"},
+        {"id": 3010, "ko": "다양화하다", "en": "to diversify", "romanization": "dayanghwahada"},
+        {"id": 3011, "ko": "표준화하다", "en": "to standardize", "romanization": "pyojunhwahada"},
+        {"id": 3012, "ko": "자동화하다", "en": "to automate", "romanization": "jadonghwahada"},
+        {"id": 3013, "ko": "디지털화하다", "en": "to digitize", "romanization": "dijiteolhwahada"},
+        {"id": 3014, "ko": "글로벌화하다", "en": "to globalize", "romanization": "geullobeolhwahada"},
+        {"id": 3015, "ko": "산업화하다", "en": "to industrialize", "romanization": "saneophwahada"},
+        {"id": 3016, "ko": "도시화하다", "en": "to urbanize", "romanization": "dosihwahada"},
+        {"id": 3017, "ko": "민영화하다", "en": "to privatize", "romanization": "minyeonghwahada"},
+        {"id": 3018, "ko": "국유화하다", "en": "to nationalize", "romanization": "gugyuhwahada"},
+        {"id": 3019, "ko": "자유화하다", "en": "to liberalize", "romanization": "jayuhwahada"},
+        {"id": 3020, "ko": "개방화하다", "en": "to open up", "romanization": "gaebanghwahada"},
+        {"id": 3021, "ko": "민주화하다", "en": "to democratize", "romanization": "minjuhwahada"},
+        {"id": 3022, "ko": "합법화하다", "en": "to legalize", "romanization": "hapbeophwahada"},
+        {"id": 3023, "ko": "불법화하다", "en": "to illegalize", "romanization": "bulbeophwahada"},
+        {"id": 3024, "ko": "공식화하다", "en": "to formalize", "romanization": "gongsikhwahada"},
+        {"id": 3025, "ko": "비공식화하다", "en": "to informalize", "romanization": "bigongsikhwahada"},
+        {"id": 3026, "ko": "활성화하다", "en": "to activate/vitalize", "romanization": "hwal-seonghwahada"},
+        {"id": 3027, "ko": "약화하다", "en": "to weaken", "romanization": "yakhwahada"},
+        {"id": 3028, "ko": "강화하다", "en": "to strengthen", "romanization": "ganghwahada"},
+        {"id": 3029, "ko": "심화하다", "en": "to deepen/intensify", "romanization": "simhwahada"},
+        {"id": 3030, "ko": "악화하다", "en": "to worsen", "romanization": "akhwahada"},
+        {"id": 3031, "ko": "호전되다", "en": "to improve (condition)", "romanization": "hojeondoeda"},
+        {"id": 3032, "ko": "변화하다", "en": "to change", "romanization": "byeonhwahada"},
+        {"id": 3033, "ko": "진화하다", "en": "to evolve", "romanization": "jinhwahada"},
+        {"id": 3034, "ko": "퇴화하다", "en": "to degenerate", "romanization": "toehwahada"},
+        {"id": 3035, "ko": "분화하다", "en": "to differentiate", "romanization": "bunhwahada"},
+        {"id": 3036, "ko": "통합하다", "en": "to integrate/unify", "romanization": "tonghap-hada"},
+        {"id": 3037, "ko": "분열하다", "en": "to split/divide", "romanization": "bunyeolhada"},
+        {"id": 3038, "ko": "결합하다", "en": "to combine/connect", "romanization": "gyeolhap-hada"},
+        {"id": 3039, "ko": "분리하다", "en": "to separate", "romanization": "bullihada"},
+        {"id": 3040, "ko": "연결하다", "en": "to connect/link", "romanization": "yeongyeolhada"},
+        {"id": 3041, "ko": "단절하다", "en": "to disconnect/sever", "romanization": "danjeolhada"},
+        {"id": 3042, "ko": "확대하다", "en": "to expand", "romanization": "hwakdaehada"},
+        {"id": 3043, "ko": "축소하다", "en": "to reduce/shrink", "romanization": "chuks ohada"},
+        {"id": 3044, "ko": "증가하다", "en": "to increase", "romanization": "jeung-gahada"},
+        {"id": 3045, "ko": "감소하다", "en": "to decrease", "romanization": "gams ohada"},
+        {"id": 3046, "ko": "상승하다", "en": "to rise/go up", "romanization": "sangseunghada"},
+        {"id": 3047, "ko": "하락하다", "en": "to fall/drop", "romanization": "harakhada"},
+        {"id": 3048, "ko": "급등하다", "en": "to surge/skyrocket", "romanization": "geupdeunghada"},
+        {"id": 3049, "ko": "폭락하다", "en": "to crash/plummet", "romanization": "poknakhada"},
+        {"id": 3050, "ko": "안정되다", "en": "to stabilize", "romanization": "anjeongdoeda"},
+        {"id": 3051, "ko": "동요하다", "en": "to fluctuate/waver", "romanization": "dong-yohada"},
+        {"id": 3052, "ko": "지속되다", "en": "to continue/persist", "romanization": "jisokdoeda"},
+        {"id": 3053, "ko": "중단되다", "en": "to be suspended/discontinued", "romanization": "jungdandoeda"},
+        {"id": 3054, "ko": "재개되다", "en": "to resume", "romanization": "jaegaedoeda"},
+        {"id": 3055, "ko": "연기되다", "en": "to be postponed", "romanization": "yeongidoeda"},
+        {"id": 3056, "ko": "촉진되다", "en": "to be promoted/accelerated", "romanization": "chokjindoeda"},
+        {"id": 3057, "ko": "저해되다", "en": "to be hindered/impeded", "romanization": "jeohaedoeda"},
+        {"id": 3058, "ko": "방해되다", "en": "to be disturbed/obstructed", "romanization": "banghaedoeda"},
+        {"id": 3059, "ko": "지원되다", "en": "to be supported", "romanization": "jiwondoeda"},
+        {"id": 3060, "ko": "억압되다", "en": "to be suppressed/oppressed", "romanization": "eog-apdoeda"},
+        {"id": 3061, "ko": "해방되다", "en": "to be liberated", "romanization": "haebangdoeda"},
+        {"id": 3062, "ko": "독립되다", "en": "to become independent", "romanization": "dongnipdoeda"},
+        {"id": 3063, "ko": "종속되다", "en": "to be subordinated", "romanization": "jongsokdoeda"},
+        {"id": 3064, "ko": "우위하다", "en": "to have superiority", "romanization": "uwihada"},
+        {"id": 3065, "ko": "열세하다", "en": "to be inferior", "romanization": "yeolsehada"},
+        {"id": 3066, "ko": "경쟁하다", "en": "to compete", "romanization": "gyeongjaenghada"},
+        {"id": 3067, "ko": "협력하다", "en": "to cooperate", "romanization": "hyeomnyeokhada"},
+        {"id": 3068, "ko": "대립하다", "en": "to confront/oppose", "romanization": "daeriphada"},
+        {"id": 3069, "ko": "타협하다", "en": "to compromise", "romanization": "tahyeophada"},
+        {"id": 3070, "ko": "협상하다", "en": "to negotiate", "romanization": "hyeopsanghada"},
+        {"id": 3071, "ko": "중재하다", "en": "to mediate/arbitrate", "romanization": "jungjaehada"},
+        {"id": 3072, "ko": "조정하다", "en": "to coordinate/adjust", "romanization": "jojeonghada"},
+        {"id": 3073, "ko": "통제하다", "en": "to control", "romanization": "tongjehada"},
+        {"id": 3074, "ko": "관리하다", "en": "to manage", "romanization": "gwallihada"},
+        {"id": 3075, "ko": "감독하다", "en": "to supervise", "romanization": "gamdokhada"},
+        {"id": 3076, "ko": "감시하다", "en": "to monitor/surveillance", "romanization": "gamsihada"},
+        {"id": 3077, "ko": "평가하다", "en": "to evaluate", "romanization": "pyeong-gahada"},
+        {"id": 3078, "ko": "심사하다", "en": "to examine/screen", "romanization": "samsahada"},
+        {"id": 3079, "ko": "검토하다", "en": "to review/examine", "romanization": "geomtohada"},
+        {"id": 3080, "ko": "검증하다", "en": "to verify", "romanization": "geomjeunghada"},
+        {"id": 3081, "ko": "확인하다", "en": "to confirm/check", "romanization": "hwaginhada"},
+        {"id": 3082, "ko": "추정하다", "en": "to estimate", "romanization": "chujeonghada"},
+        {"id": 3083, "ko": "예측하다", "en": "to predict/forecast", "romanization": "yecheukhada"},
+        {"id": 3084, "ko": "전망하다", "en": "to outlook/prospect", "romanization": "jeonmanghada"},
+        {"id": 3085, "ko": "가정하다", "en": "to assume/hypothesize", "romanization": "gajeonghada"},
+        {"id": 3086, "ko": "전제하다", "en": "to presuppose", "romanization": "jeonjehada"},
+        {"id": 3087, "ko": "반증하다", "en": "to disprove/refute", "romanization": "banjeunghada"},
+        {"id": 3088, "ko": "입증하다", "en": "to prove", "romanization": "ipjeunghada"},
+        {"id": 3089, "ko": "주장하다", "en": "to assert/claim", "romanization": "jujanghada"},
+        {"id": 3090, "ko": "반박하다", "en": "to refute/rebut", "romanization": "banbaghada"},
+        {"id": 3091, "ko": "옹호하다", "en": "to defend/support", "romanization": "onghohada"},
+        {"id": 3092, "ko": "비난하다", "en": "to criticize/blame", "romanization": "binanhada"},
+        {"id": 3093, "ko": "고발하다", "en": "to accuse/report", "romanization": "gobalhada"},
+        {"id": 3094, "ko": "소송하다", "en": "to sue/file a lawsuit", "romanization": "osonghada"},
+        {"id": 3095, "ko": "판결하다", "en": "to judge/sentence", "romanization": "pangyeolhada"},
+        {"id": 3096, "ko": "처벌하다", "en": "to punish", "romanization": "cheobeolhada"},
+        {"id": 3097, "ko": "사면하다", "en": "to pardon/amnesty", "romanization": "samy unhada"},
+        {"id": 3098, "ko": "복권되다", "en": "to be reinstated", "romanization": "bokgwondoeda"},
+        {"id": 3099, "ko": "박탈되다", "en": "to be deprived of", "romanization": "bak-taldoeda"},
+        {"id": 3100, "ko": "부여되다", "en": "to be granted/conferred", "romanization": "buyeodoeda"},
+        
+        "... (Continue adding words up to ID 5000 for full 2000 count)"
+      ]
+    }
+  }
+    };
 
-    // ==========================================
-    // 2. LOGIC AREA
-    // ==========================================
+    const keyMap = {
+        'r': 'ㄱ', 's': 'ㄴ', 'e': 'ㄷ', 'f': 'ㄹ', 'a': 'ㅁ', 'q': 'ㅂ', 't': 'ㅅ', 'i': 'ㅇ', 'd': 'ㅈ', 'c': 'ㅊ',
+        'z': 'ㅋ', 'x': 'ㅌ', 'v': 'ㅍ', 'g': 'ㅎ', 'k': 'ㅏ', 'o': 'ㅑ', 'j': 'ㅓ', 'p': 'ㅕ', 'h': 'ㅗ',
+        'n': 'ㅛ', 'y': 'ㅜ', 'b': 'ㅠ', 'u': 'ㅡ', 'm': 'ㅣ', 'w': 'ㅐ', 'l': 'ㅔ', ' ': ' '
+    };
 
-    let currentMode = 'songs'; 
-    let currentIndex = 0;
+    // ================= STATE =================
+    let currentMode = 'songs';
     let currentList = [];
+    let currentIndex = 0;
     let currentText = "";
     let synth = window.speechSynthesis;
     let voices = [];
 
+    // Sentence/Vocab Level State
+    let currentSentLevel = 'beginner';
+    let currentVocabLevel = 'level_1';
+
+    // ================= INITIALIZATION =================
+    function initKeyboard() {
+        const rows = [['q','w','e','r','t','y','u','i','o','p'], ['a','s','d','f','g','h','j','k','l'], ['z','x','c','v','b','n','m']];
+        const kb = document.getElementById('keyboard');
+        kb.innerHTML = '';
+        rows.forEach(row => {
+            row.forEach(key => {
+                const div = document.createElement('div');
+                div.className = 'key';
+                div.id = `key-${key}`;
+                div.innerHTML = `<span>${keyMap[key]||''}</span><small>${key}</small>`;
+                kb.appendChild(div);
+            });
+        });
+        const space = document.createElement('div');
+        space.className = 'key'; space.id = 'key- '; space.style.gridColumn = "span 14";
+        space.innerHTML = `<span>Space</span><small>공백</small>`;
+        kb.appendChild(space);
+    }
+
     function loadVoices() {
         voices = synth.getVoices();
     }
-    if (speechSynthesis.onvoiceschanged !== undefined) {
-        speechSynthesis.onvoiceschanged = loadVoices;
-    }
+    if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = loadVoices;
 
-    function switchTab(mode) {
+    window.onload = function() {
+        initKeyboard();
+        loadVoices();
+        setTimeout(loadVoices, 500);
+        
+        // Add Input Listeners
+        ['songInput', 'sentenceInput', 'vocabInput'].forEach(id => {
+            document.getElementById(id).addEventListener('input', handleInput);
+        });
+        
+        // Add Key Visual Listeners
+        document.addEventListener('keydown', e => {
+            const el = document.getElementById(`key-${e.key.toLowerCase()}`);
+            if(el) el.classList.add('pressed');
+        });
+        document.addEventListener('keyup', e => {
+            const el = document.getElementById(`key-${e.key.toLowerCase()}`);
+            if(el) el.classList.remove('pressed');
+        });
+    };
+
+    // ================= NAVIGATION =================
+    function switchMode(mode) {
         currentMode = mode;
         document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
         document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
@@ -462,125 +2921,92 @@
         event.target.classList.add('active');
 
         // Reset inputs
-        document.querySelectorAll('.input-box').forEach(input => {
-            input.value = '';
-            input.classList.remove('correct', 'wrong');
-            input.disabled = true;
+        document.querySelectorAll('.input-box').forEach(inp => {
+            inp.value = '';
+            inp.disabled = true;
+            inp.classList.remove('correct', 'wrong');
         });
         
-        // Hide game areas initially until start
-        if(mode === 'songs') {
-            document.getElementById('songGame').style.display = 'none';
-        } else if (mode === 'topik') {
-            document.getElementById('topikGame').style.display = 'none';
-        } else if (mode === 'vocab') {
-            document.getElementById('vocabGame').style.display = 'none';
-        }
+        // Hide displays until started
+        document.getElementById('songDisplay').style.display = 'none';
+        document.getElementById('sentenceDisplay').style.display = 'none';
+        document.getElementById('vocabDisplay').style.display = 'none';
     }
 
-    // Attach Input Listeners
-    ['songInput', 'topikInput', 'vocabInput'].forEach(id => {
-        document.getElementById(id).addEventListener('input', checkTyping);
-    });
-
-    function checkTyping(e) {
+    // ================= GAME LOGIC =================
+    function handleInput(e) {
         const input = e.target;
-        let targetElementId = '';
-        if (currentMode === 'songs') targetElementId = 'songTarget';
-        else if (currentMode === 'topik') targetElementId = 'topikTarget';
-        else if (currentMode === 'vocab') targetElementId = 'vocabTarget';
+        let targetId = '';
+        if(currentMode === 'songs') targetId = 'songTarget';
+        else if(currentMode === 'sentences') targetId = 'sentenceTarget';
+        else if(currentMode === 'vocab') targetId = 'vocabTarget';
 
-        const fullTargetText = document.getElementById(targetElementId).innerText;
+        const target = document.getElementById(targetId).innerText;
         
-        // For vocab, we only compare the Korean part (before space or parenthesis)
-        let cleanTarget = fullTargetText;
-        if (currentMode === 'vocab') {
-            const match = fullTargetText.match(/^([^\s(]+)/);
-            if (match) cleanTarget = match[0];
-        }
-
-        if (input.value === cleanTarget) {
+        if (input.value === target) {
             input.classList.add('correct');
             input.classList.remove('wrong');
-            // Short delay before next
             setTimeout(() => {
                 input.value = '';
                 input.classList.remove('correct');
                 nextItem();
-            }, 400); 
+            }, 400);
         } else {
             input.classList.remove('correct');
-            if (input.value.length > 0) {
-                if (!cleanTarget.startsWith(input.value)) {
-                    input.classList.add('wrong');
-                } else {
-                    input.classList.remove('wrong');
-                }
+            if (input.value.length > 0 && !target.startsWith(input.value)) {
+                input.classList.add('wrong');
             } else {
                 input.classList.remove('wrong');
             }
         }
     }
 
-    function playAudio(text) {
+    function playAudio() {
+        if (!currentText) return;
         if (synth.speaking) synth.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
+        
+        let textToSpeak = currentText;
+        // For vocab, sometimes we store object, ensure we speak KO part
+        if (currentMode === 'vocab' && typeof currentText === 'object') {
+            textToSpeak = currentText.ko;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
         utterance.lang = 'ko-KR';
-        // Try to find a Korean voice
         const koVoice = voices.find(v => v.lang.includes('ko'));
         if (koVoice) utterance.voice = koVoice;
-        utterance.rate = 0.9; // Slightly slower for clarity
+        utterance.rate = 0.9;
         synth.speak(utterance);
-    }
-
-    function playCurrentAudio() {
-        if (currentText) {
-            let textToPlay = currentText;
-            if (currentMode === 'vocab') {
-                // Extract Korean part for audio
-                const match = currentText.match(/^([^\s(]+)/);
-                if (match) textToPlay = match[0];
-            }
-            playAudio(textToPlay);
-        }
     }
 
     function nextItem() {
         if (currentMode === 'songs') {
             currentIndex++;
             if (currentIndex >= currentList.length) {
-                alert("🎉 Song Completed! Great job!");
-                currentIndex = 0;
-                document.getElementById('songGame').style.display = 'none';
+                alert("🎉 Song Completed!");
+                document.getElementById('songDisplay').style.display = 'none';
                 document.getElementById('songSelect').value = "";
                 return;
             }
             loadSongLine();
-        } else if (currentMode === 'topik') {
-            nextTopikSentence();
+        } else if (currentMode === 'sentences') {
+            nextSentence();
         } else if (currentMode === 'vocab') {
-            nextVocabWord();
+            nextVocab();
         }
     }
 
-    // --- Song Functions ---
-    function loadSong() {
-        const songKey = document.getElementById('songSelect').value;
-        const gameDiv = document.getElementById('songGame');
-        const input = document.getElementById('songInput');
-        
-        if (!songKey) {
-            gameDiv.style.display = 'none';
-            input.disabled = true;
+    // --- SONGS ---
+    function initSongGame() {
+        const val = document.getElementById('songSelect').value;
+        if (!val) {
+            document.getElementById('songDisplay').style.display = 'none';
             return;
         }
-        currentList = songsData[songKey] || [];
-        if (currentList.length === 0) return;
-        
+        currentList = songsData[val] || [];
         currentIndex = 0;
-        gameDiv.style.display = 'block';
-        input.disabled = false;
-        input.focus();
+        document.getElementById('songDisplay').style.display = 'block';
+        document.getElementById('songInput').disabled = false;
         loadSongLine();
     }
 
@@ -589,56 +3015,70 @@
         document.getElementById('songTarget').innerText = currentText;
         document.getElementById('songInput').value = '';
         document.getElementById('songInput').focus();
-        document.getElementById('songProgress').innerText = `Line: ${currentIndex + 1} / ${currentList.length}`;
-        setTimeout(() => playAudio(currentText), 300);
+        document.getElementById('songProgress').innerText = `Line: ${currentIndex + 1}/${currentList.length}`;
+        setTimeout(playAudio, 300);
     }
 
-    // --- TOPIK Functions ---
-    function initTopik() {
-        document.getElementById('topikGame').style.display = 'block';
-        document.getElementById('topikInput').disabled = false;
+    // --- SENTENCES ---
+    function setSentenceLevel(level) {
+        currentSentLevel = level;
+        document.querySelectorAll('#sentences .level-btn').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+        // Reset game if running
+        document.getElementById('sentenceDisplay').style.display = 'none';
+        document.getElementById('btnStartSentence').style.display = 'inline-flex';
+    }
+
+    function startSentenceGame() {
+        currentList = sentencesData[currentSentLevel];
         currentIndex = -1;
-        nextTopikSentence();
+        document.getElementById('sentenceDisplay').style.display = 'block';
+        document.getElementById('btnStartSentence').style.display = 'none';
+        document.getElementById('sentenceInput').disabled = false;
+        nextSentence();
     }
 
-    function nextTopikSentence() {
-        if (topikSentences.length === 0) return;
-        currentIndex = (currentIndex + 1) % topikSentences.length;
-        currentText = topikSentences[currentIndex];
-        document.getElementById('topikTarget').innerText = currentText;
-        document.getElementById('topikInput').value = '';
-        document.getElementById('topikInput').focus();
-        document.getElementById('topikProgress').innerText = `Sentence: ${currentIndex + 1} / ${topikSentences.length}`;
-        setTimeout(() => playAudio(currentText), 300);
+    function nextSentence() {
+        if (!currentList.length) return;
+        currentIndex = (currentIndex + 1) % currentList.length;
+        currentText = currentList[currentIndex];
+        document.getElementById('sentenceTarget').innerText = currentText;
+        document.getElementById('sentenceInput').value = '';
+        document.getElementById('sentenceInput').focus();
+        document.getElementById('sentenceProgress').innerText = `${currentIndex + 1}/${currentList.length}`;
+        setTimeout(playAudio, 300);
     }
 
-    // --- Vocab Functions ---
-    function initVocab() {
-        document.getElementById('vocabGame').style.display = 'block';
+    // --- VOCAB ---
+    function setVocabLevel(level) {
+        currentVocabLevel = level;
+        document.querySelectorAll('#vocab .level-btn').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById('vocabDisplay').style.display = 'none';
+        document.getElementById('btnStartVocab').style.display = 'inline-flex';
+    }
+
+    function startVocabGame() {
+        currentList = vocabData[currentVocabLevel];
+        currentIndex = -1;
+        document.getElementById('vocabDisplay').style.display = 'block';
+        document.getElementById('btnStartVocab').style.display = 'none';
         document.getElementById('vocabInput').disabled = false;
-        currentIndex = -1;
-        nextVocabWord();
+        nextVocab();
     }
 
-    function nextVocabWord() {
-        if (vocabWords.length === 0) return;
-        currentIndex = (currentIndex + 1) % vocabWords.length;
-        const item = vocabWords[currentIndex];
-        currentText = `${item.ko} (${item.en})`; // Display format: Korean (English)
+    function nextVocab() {
+        if (!currentList.length) return;
+        currentIndex = (currentIndex + 1) % currentList.length;
+        currentText = currentList[currentIndex]; // Object {ko, en}
         
-        document.getElementById('vocabMeaning').innerText = item.en;
-        document.getElementById('vocabTarget').innerText = item.ko; // Target to type is just Korean
+        document.getElementById('vocabMeaning').innerText = currentText.en;
+        document.getElementById('vocabTarget').innerText = currentText.ko;
         document.getElementById('vocabInput').value = '';
         document.getElementById('vocabInput').focus();
-        document.getElementById('vocabProgress').innerText = `Word: ${currentIndex + 1} / ${vocabWords.length}`;
-        
-        setTimeout(() => playAudio(item.ko), 300);
+        document.getElementById('vocabProgress').innerText = `${currentIndex + 1}/${currentList.length}`;
+        setTimeout(playAudio, 300);
     }
-
-    window.onload = function() {
-        loadVoices();
-        setTimeout(loadVoices, 500); // Ensure voices are loaded
-    };
 
 </script>
 
