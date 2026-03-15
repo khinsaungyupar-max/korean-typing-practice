@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Korean Typing Master - Ultimate Edition</title>
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --secondary: #2196F3;
+            --accent: #FF9800;
+            --danger: #f44336;
+            --dark: #2c3e50;
+            --light: #f4f7f6;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background: var(--light); color: #333; }
+        h1 { text-align: center; color: var(--dark); margin-bottom: 30px; }
+        
+        /* Navigation Tabs */
+        .tabs { display: flex; justify-content: center; gap: 15px; margin-bottom: 25px; flex-wrap: wrap; }
+        .tab-btn { padding: 12px 25px; border: none; cursor: pointer; background: #e0e0e0; border-radius: 30px; font-size: 16px; font-weight: 600; transition: all 0.3s; }
+        .tab-btn:hover { background: #d0d0d0; transform: translateY(-2px); }
+        .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+
+        /* Sections */
+        .section { display: none; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); animation: fadeIn 0.5s; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Typing Area */
+        .game-container { text-align: center; }
+        h2 { color: var(--dark); margin-bottom: 10px; }
+        .hint { font-size: 14px; color: #666; margin-bottom: 20px; }
+        
+        .target-text { font-size: 28px; margin: 20px 0; min-height: 80px; display: flex; align-items: center; justify-content: center; color: var(--dark); font-weight: bold; line-height: 1.4; word-break: break-word; background: #f9f9f9; padding: 20px; border-radius: 10px; border: 1px solid #eee; }
+        
+        .input-box { width: 100%; padding: 20px; font-size: 24px; border: 3px solid #ddd; border-radius: 10px; outline: none; transition: all 0.2s; text-align: center; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; box-sizing: border-box; }
+        .input-box:focus { border-color: var(--secondary); box-shadow: 0 0 10px rgba(33, 150, 243, 0.2); }
+        .input-box.correct { border-color: var(--primary); background: #e8f5e9; color: #2e7d32; }
+        .input-box.wrong { border-color: var(--danger); background: #ffebee; color: #c62828; animation: shake 0.3s; }
+        
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } 100% { transform: translateX(0); } }
+
+        .controls { margin-top: 25px; display: flex; gap: 15px; justify-content: center; align-items: center; flex-wrap: wrap; }
+        select { padding: 12px 20px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; min-width: 250px; cursor: pointer; background: white; }
+        
+        button.action-btn { background: var(--secondary); color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; transition: background 0.2s; display: flex; align-items: center; gap: 8px; }
+        button.action-btn:hover { background: #1976D2; }
+        button.reset-btn { background: var(--accent); }
+        button.reset-btn:hover { background: #F57C00; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+
+        .progress { font-size: 14px; color: #666; background: #eee; padding: 8px 15px; border-radius: 20px; display: inline-block; font-weight: bold; }
+        
+        /* Specific Styles for Vocab Meaning */
+        .vocab-meaning { font-size: 18px; color: var(--secondary); margin-bottom: 10px; font-style: italic; }
+
+    </style>
+</head>
+<body>
+
+    <h1>🇰🇷 Korean Typing Master</h1>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('songs')">🎵 K-Pop Songs</button>
+        <button class="tab-btn" onclick="switchTab('topik')">📝 TOPIK Sentences</button>
+        <button class="tab-btn" onclick="switchTab('vocab')">📚 Vocabulary</button>
+    </div>
+
+    <!-- 1. SONGS SECTION -->
+    <div id="songs" class="section active">
+        <div class="game-container">
+            <h2>K-Pop Lyrics Practice</h2>
+            <p class="hint">Select a song and type the lyrics as you hear them.</p>
+            
+            <select id="songSelect" onchange="loadSong()">
+                <option value="">-- Choose Song --</option>
+                <option value="poem">Taeyeon - A Poem Called You</option>
+                <option value="magicsop">BTS - Magic Shop</option>
+                <option value="running">Gaho - Running (Itaewon Class)</option>
+                <option value="butterfly">Jeon Mi Do - Butterfly</option>
+                <option value="shoutout">ENHYPEN - SHOUT OUT</option>
+                <option value="sudden">ECLIPSE - Sudden Shower</option>
+            </select>
+            
+            <div id="songGame" style="display:none; margin-top:20px;">
+                <div class="target-text" id="songTarget">Press Start</div>
+                <input type="text" class="input-box" id="songInput" placeholder="Type the lyrics here..." autocomplete="off">
+                <div class="controls">
+                    <button class="action-btn" onclick="playCurrentAudio()">🔊 Listen Again</button>
+                    <span id="songProgress" class="progress">Line: 0 / 0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. TOPIK SECTION -->
+    <div id="topik" class="section">
+        <div class="game-container">
+            <h2>TOPIK Workplace Sentences</h2>
+            <p class="hint">Practice essential sentences for work and daily life.</p>
+            <button class="action-btn" onclick="initTopik()">▶ Start Practice</button>
+            
+            <div id="topikGame" style="display:none; margin-top:20px;">
+                <div class="target-text" id="topikTarget">Click Start</div>
+                <input type="text" class="input-box" id="topikInput" placeholder="Type the sentence..." autocomplete="off">
+                <div class="controls">
+                    <button class="action-btn" onclick="playCurrentAudio()">🔊 Listen</button>
+                    <button class="action-btn reset-btn" onclick="nextTopikSentence()">Skip / Next ➡</button>
+                    <span id="topikProgress" class="progress">Sentence: 0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. VOCAB SECTION -->
+    <div id="vocab" class="section">
+        <div class="game-container">
+            <h2>Daily Vocabulary</h2>
+            <p class="hint">Look at the English meaning and type the Korean word.</p>
+            <button class="action-btn" onclick="initVocab()">▶ Start Practice</button>
+            
+            <div id="vocabGame" style="display:none; margin-top:20px;">
+                <div class="vocab-meaning" id="vocabMeaning">English Meaning</div>
+                <div class="target-text" id="vocabTarget">Click Start</div>
+                <input type="text" class="input-box" id="vocabInput" placeholder="Type the Korean word..." autocomplete="off">
+                <div class="controls">
+                    <button class="action-btn" onclick="playCurrentAudio()">🔊 Listen Pronunciation</button>
+                    <button class="action-btn reset-btn" onclick="nextVocabWord()">Skip / Next ➡</button>
+                    <span id="vocabProgress" class="progress">Word: 0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // ==========================================
+    // 1. DATA AREA
+    // ==========================================
+
+    const songsData = {
+        "poem": [
+            "언제부터인지 그대를 보면",
+            "운명이라고 느꼈던 걸까",
+            "밤하늘의 별이 빛난 것처럼",
+            "오랫동안 내 곁에 있어요",
+            "그대라는 시가 난 떠오를 때마다",
+            "외워두고 싶어 그댈 기억할 수 있게",
+            "슬픈 밤이 오면 내가 그대를 지켜줄게",
+            "내 마음 들려오나요 잊지 말아요",
+            "지나가는 계절 속에 내 마음은",
+            "변하지 않는단 걸 아나요",
+            "그저 바라보는 눈빛 그 하나로",
+            "세상을 다 가진 것 같은데",
+            "그대라는 시가 난 떠오를 때마다",
+            "외워두고 싶어 그댈 기억할 수 있게",
+            "슬픈 밤이 오면 내가 그대를 지켜줄게",
+            "내 마음 들려오나요 잊지 말아요",
+            "꽃이 피고 지는 날이 와도",
+            "이것 하나만 기억해줘요",
+            "그댈 향한 마음을",
+            "언젠가는 우리 멀어질지 몰라도",
+            "나는 그대라면 기다릴 수 있을 텐데",
+            "시간이 흘러도 내가 이곳에 서 있을게",
+            "그대 망설이지 말아요 그때가 오면"
+        ],
+        "magicsop": [
+            "망설인다는 걸 알아, 진심을 말해도",
+            "결국 다 흉터들로 돌아오니까",
+            "힘을 내란 뻔한 말은 하지 않을 거야",
+            "난 내 얘길 들려줄게, 들려줄게",
+            "내가 뭐랬어? 이길 거랬잖아",
+            "믿지 못했어 (정말), 이길 수 있을까?",
+            "이 기적 아닌 기적을 우리가 만든 걸까? (No)",
+            "난 여기 있었고 니가 내게 다가와준 거야",
+            "I do believe your galaxy",
+            "듣고 싶어 너의 멜로디",
+            "너의 은하수의 별들은 너의 하늘을 과연 어떻게 수놓을지 (ayy)",
+            "나의 절망 끝에 결국 내가 널 찾았음을 잊지마",
+            "넌 절벽 끝에 서 있던 내 마지막 이유야",
+            "내가 나인 게 싫은 날",
+            "영영 사라지고 싶은 날",
+            "문을 하나 만들자, 너의 맘 속에다",
+            "그 문을 열고 들어가면, 이 곳이 기다릴 거야",
+            "믿어도 괜찮아",
+            "널 위로해 줄 magic shop",
+            "따뜻한 차 한 잔을 마시며",
+            "저 은하수를 올려다보며",
+            "넌 괜찮을 거야, oh, 여긴 magic shop",
+            "So show me (I'll show you)",
+            "So show me (I'll show you)",
+            "So show me (I'll show you)",
+            "Show you, show you",
+            "필 땐 장미꽃처럼 (장미꽃처럼)",
+            "흩날릴 땐 벚꽃처럼 (땐 벚꽃처럼)",
+            "질 땐 나팔꽃처럼 (나팔꽃처럼)",
+            "아름다운 그 순간처럼 (그 순간처럼)",
+            "Ay, 항상 최고가 되고 싶어",
+            "Ay-ay, 그래서 조급했고 늘 초조했어",
+            "Ay-ay, 남들과 비교는 일상이 돼버렸고",
+            "무기였던 내 욕심은 되려 날 옥죄고 또 목줄이 됐어",
+            "Ay-ay, 그런데 말야 돌이켜보니 사실은 말야 나",
+            "최고가 되고 싶었던 것이 아닌 것만 같아",
+            "위로와 감동이 되고 싶었었던 나",
+            "그대의 슬픔 아픔 거둬가고 싶어 나",
+            "내가 나인 게 싫은 날",
+            "영영 사라지고 싶은 날",
+            "문을 하나 만들자, 너의 맘 속에다",
+            "그 문을 열고 들어가면, 이 곳이 기다릴 거야",
+            "믿어도 괜찮아",
+            "널 위로해 줄 magic shop",
+            "따뜻한 차 한 잔을 마시며",
+            "저 은하수를 올려다보며",
+            "넌 괜찮을 거야, oh, 여긴 magic shop",
+            "So show me (I'll show you)",
+            "So show me (I'll show you)",
+            "So show me (I'll show you)",
+            "Show you, show you",
+            "나도 모든 게 다 두려웠다면 믿어줄래?",
+            "모든 진심들이, 남은 시간들이",
+            "너의 모든 해답은 니가 찾아낸 이 곳에",
+            "너의 은하수에",
+            "너의 마음 속에",
+            "You gave me the best of me (the best of me)",
+            "So you'll give you the best of you",
+            "날 찾아냈잖아 (찾아냈잖아)",
+            "날 알아줬잖아",
+            "You gave me the best of me (the best of me)",
+            "So you'll give you the best of you (yeah)",
+            "넌 찾아낼 거야, 네 안에 있는 galaxy",
+            "So show me (I'll show you)",
+            "So show me (I'll show you)",
+            "So show me (I'll show you)",
+            "Show you, show you"
+        ],
+        "running": [
+            "Breathe in 숨을 내쉬고",
+            "두려움에 맞설 때",
+            "내게 들려온 한 마디",
+            "조금 더 힘을 내라고",
+            "안개 속에 가려져",
+            "한 줄기 빛도 없이",
+            "고민하고 또 고민했었어",
+            "오늘의 나를 위해서",
+            "남과 다른 시선에",
+            "또 다시 뒤쳐지는 그런 날들에",
+            "반대로 나를 일으켜 달려 나가",
+            "지금부터 시작해봐 앞을 달려",
+            "Running running 세상에 소리쳐",
+            "막다른 길이 나타나도 난 괜찮아",
+            "지금부터 시작해봐 앞을 달려",
+            "Running running 너와 함께라면",
+            "뭐든 할 수 있어",
+            "끝없이 달려봐 거친 세상 속",
+            "삶이 나를 누르고",
+            "점점 버거워질 때",
+            "내게 건네온 그 손길",
+            "한 번 더 일어나라고",
+            "때론 울기도 하고",
+            "때론 소리치지만",
+            "내겐 절대로 지울 수 없는",
+            "나만의 중심이 있어",
+            "남과 다른 시선에",
+            "또 다시 뒤쳐지는 그런 날들에",
+            "반대로 나를 일으켜 달려 나가",
+            "지금부터 시작해봐 앞을 달려",
+            "Running running 세상에 소리쳐",
+            "막다른 길이 나타나도 난 괜찮아",
+            "지금부터 시작해봐 앞을 달려",
+            "Running running 너와 함께라면",
+            "뭐든 할 수 있어",
+            "끝없이 달려봐 거친 세상 속",
+            "서로에게 (서로에게) 빛이 되는 (빛이 되는)",
+            "간절했던 꿈 하나",
+            "칠흑 같던 (칠흑 같던) 밤하늘도 (밤하늘도)",
+            "또 한 번 이겨내면 돼",
+            "달려 나가",
+            "잃어버린 나를 다시 찾을 거야",
+            "Running running 너와 함께라면",
+            "뭐든 할 수 있어",
+            "바라던 곳에 닿을 그날을"
+        ],
+        "butterfly": [
+            "어리석은 세상은 너를 몰라",
+            "누에 속에 감춰진 너를 못 봐",
+            "나는 알아 내겐 보여",
+            "그토록 찬란한 너의 날개",
+            "겁내지 마 할 수 있어",
+            "뜨겁게 꿈틀거리는",
+            "날개를 펴 날아올라 세상 위로",
+            "태양처럼 빛을 내는 그대여",
+            "이 세상이 거칠게 막아서도",
+            "빛나는 사람아 난 너를 사랑해",
+            "널 세상이 볼 수 있게 날아 저 멀리",
+            "꺾여 버린 꽃처럼 아플 때도",
+            "쓰러진 나무처럼 초라해도",
+            "너를 믿어 나를 믿어",
+            "우리는 서로를 믿고 있어",
+            "심장의 소릴 느껴봐",
+            "힘겹게 접어 놓았던",
+            "날개를 펴 날아올라 세상 위로",
+            "벅차도록 아름다운 그대여",
+            "이 세상이 차갑게 등을 보여도",
+            "눈부신 사람아 난 너를 사랑해",
+            "널 세상이 볼 수 있게 날아 저 멀리",
+            "태양처럼 빛을 내는 그대여",
+            "이 세상이 거칠게 막아서도",
+            "빛나는 사람아 난 너를 사랑해",
+            "널 세상이 볼 수 있게 날아 저 멀리"
+        ],
+        "shoutout": [
+            "We go and shout, yeah-eh",
+            "Oh, oh-oh, oh-oh",
+            "매일 휩쓸리듯 하루를 살다가",
+            "작은 의문이 생겼지",
+            "온갖 사람들의 말에 지쳐만 가",
+            "대체 누가 나를 정의해?",
+            "날 가뒀던 거짓 같은 paradigm",
+            "누군가 그어 놓은 border line 넘어",
+            "I shout out and this is my shout out",
+            "나 다운 날 위해",
+            "제멋대로 네 멋대로 (oh-oh-oh, oh-oh-oh)",
+            "여긴 우리만의 universe",
+            "눈치 따위 볼 것 없이 (oh-oh-oh, oh-oh-oh)",
+            "그저 자유로운 이 순간 you and me (hey)",
+            "We go and shout, shout, shout when we're together",
+            "Three, two, one, 뜨겁게 외쳐",
+            "하나로 커져가는 목소리",
+            "심장이 터질 듯이 뛰고 있어",
+            "Shout, shout, shout, 너와 나 같이",
+            "세상을 흔들어 놔 더 시끄럽게 (hey)",
+            "널 향한 내 마음을 소리쳐",
+            "가슴 뜨겁게 shout out",
+            "혼자라면 포기했겠지",
+            "날 가둬둔 그 벽에 갇혀",
+            "날 부르는 너의 목소리",
+            "You're blowing up my heart, uh, bang, bang",
+            "서로의 목격자 yeah, you and I-I",
+            "서로의 listener, 믿고 있잖아",
+            "우리의 완벽한 harmony",
+            "정말 아름다워",
+            "제멋대로 네 멋대로 (oh-oh-oh, oh-oh-oh)",
+            "여긴 우리만의 universe",
+            "눈치 따위 볼 것 없이 (oh-oh-oh, oh-oh-oh)",
+            "그저 자유로운 이 순간 you and me (hey)",
+            "We go and shout, shout, shout when we're together",
+            "Three, two, one, 뜨겁게 외쳐",
+            "하나로 커져가는 목소리",
+            "심장이 터질 듯이 뛰고 있어",
+            "Shout, shout, shout, 너와 나 같이",
+            "세상을 흔들어 놔 더 시끄럽게",
+            "널 향한 내 마음을 소리쳐",
+            "가슴 뜨겁게 shout out (hey)",
+            "Oh-oh-oh-oh (shout)",
+            "Oh-oh-oh-oh, oh (hey)",
+            "세상을 향해 함께 소리쳐",
+            "우린 더 크게 shout out",
+            "진짜 내 목소리로 네게 진심을 전해",
+            "우리 함께면 세계는 아름다워",
+            "점점 퍼져가 퍼져가 멀리",
+            "이젠 소리쳐 소리쳐 외쳐",
+            "'Til the e-end of time, the story of you and I",
+            "We go and shout, shout, shout when we're together",
+            "Stay, stay, stay, you make it better (yeah)",
+            "My life without you is a misery",
+            "심장이 터질 듯이 뛰고 있어",
+            "Shout, shout, shout, 너와 나 같이",
+            "세상을 흔들어 놔 더 시끄럽게",
+            "널 향한 내 마음을 소리쳐",
+            "가슴 뜨겁게 shout out",
+            "Oh-oh-oh-oh (shout)",
+            "Oh-oh-oh-oh, oh",
+            "세상을 향해 함께 소리쳐",
+            "우린 더 크게 shout out",
+            "Oh-oh-oh-oh (shout)",
+            "Oh-oh-oh-oh, oh",
+            "세상을 향해 함께 소리쳐",
+            "우린 더 크게 shout out"
+        ],
+        "sudden": [
+            "그치지 않기를 바랬죠",
+            "처음 그대 내게로 오던 그날에",
+            "잠시 동안 적시는 그런 비가 아니길",
+            "간절히 난 바래왔었죠",
+            "그대도 내 맘 아나요?",
+            "매일 그대만 그려왔던 나를",
+            "오늘도 내 맘에 스며들죠",
+            "그대는 선물입니다, 하늘이 내려준",
+            "홀로 선 세상 속에 그댈 지켜줄게요",
+            "어느 날 문득 소나기처럼 내린 그대지만",
+            "오늘도 불러 봅니다, 내겐 소중한 사람",
+            "Oh",
+            "떨어지는 빗물이 어느새 날 깨우고",
+            "그대 생각에 잠겨요",
+            "이제는 내게로 와요",
+            "언제나처럼 기다리고 있죠",
+            "그대 손을 꼭 잡아줄게요",
+            "그대는 선물입니다, 하늘이 내려준",
+            "홀로 선 세상 속에 그댈 지켜줄게요",
+            "어느 날 문득 소나기처럼 내린 그대지만",
+            "오늘도 불러 봅니다, 내겐 소중한 사람",
+            "잊고 싶던 아픈 기억들도",
+            "빗방울과 함께 흘려보내면 돼요",
+            "때로는 지쳐도, 하늘이 흐려도",
+            "내가 있다는 걸 잊지 말아요",
+            "그대는 사랑입니다, 하나뿐인 사랑",
+            "다시는 그대와 같은 사랑 없을 테니",
+            "잊지 않아요, 내게 주었던 작은 기억 하나도",
+            "오늘도 새겨봅니다, 내겐 선물인 그댈"
+        ]
+    };
+
+    const topikSentences = [
+        "내일 회의는 몇 시에 시작합니까?", "이 서류를 복사해 주세요.", "점심 시간에 함께 식사할까요?",
+        "프로젝트 마감일은 다음 주 금요일입니다.", "죄송합니다, 늦었습니다.", "고객의 요구 사항을 확인했습니다.",
+        "보고서를 작성 중입니다.", "휴가 신청서를 제출했어요.", "팀장님과 상담하고 싶습니다.",
+        "가격이 너무 비싼 것 같습니다.", "할인 혜택을 받을 수 있나요?", "계약서를 다시 검토해 주세요.",
+        "제품 품질에 문제가 있습니다.", "교환 또는 환불이 가능한가요?", "배송은 언제 도착합니까?",
+        "안전 규정을 준수해야 합니다.", "보호 장구를 착용하세요.", "비상구는 저쪽에 있습니다.",
+        "작업 환경을 정리 정돈합시다.", "오늘 목표량을 달성했습니다.", "회의실을 예약해 주세요.",
+        "연락처를 남겨주시겠어요?", "메모를 좀 적어볼게요.", "이해를 했습니다.", "다시 설명해 주세요."
+    ];
+
+    const vocabWords = [
+        {ko: "회사", en: "Company"}, {ko: "회의", en: "Meeting"}, {ko: "출근", en: "Commute"},
+        {ko: "퇴근", en: "Leave Work"}, {ko: "연봉", en: "Salary"}, {ko: "휴가", en: "Vacation"},
+        {ko: "승진", en: "Promotion"}, {ko: "계약서", en: "Contract"}, {ko: "고객", en: "Customer"},
+        {ko: "팀장", en: "Team Leader"}, {ko: "동료", en: "Colleague"}, {ko: "부장", en: "Department Head"},
+        {ko: "사장님", en: "CEO/Boss"}, {ko: "사무실", en: "Office"}, {ko: "컴퓨터", en: "Computer"},
+        {ko: "전화", en: "Phone"}, {ko: "이메일", en: "Email"}, {ko: "문서", en: "Document"},
+        {ko: "인쇄", en: "Print"}, {ko: "복사", en: "Copy"}, {ko: "팩스", en: "Fax"},
+        {ko: "프로젝트", en: "Project"}, {ko: "일정", en: "Schedule"}, {ko: "예산", en: "Budget"},
+        {ko: "매출", en: "Sales"}, {ko: "이익", en: "Profit"}, {ko: "손해", en: "Loss"},
+        {ko: "시장", en: "Market"}, {ko: "광고", en: "Advertisement"}, {ko: "판매", en: "Sales"}
+    ];
+
+    // ==========================================
+    // 2. LOGIC AREA
+    // ==========================================
+
+    let currentMode = 'songs'; 
+    let currentIndex = 0;
+    let currentList = [];
+    let currentText = "";
+    let synth = window.speechSynthesis;
+    let voices = [];
+
+    function loadVoices() {
+        voices = synth.getVoices();
+    }
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function switchTab(mode) {
+        currentMode = mode;
+        document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById(mode).classList.add('active');
+        event.target.classList.add('active');
+
+        // Reset inputs
+        document.querySelectorAll('.input-box').forEach(input => {
+            input.value = '';
+            input.classList.remove('correct', 'wrong');
+            input.disabled = true;
+        });
+        
+        // Hide game areas initially until start
+        if(mode === 'songs') {
+            document.getElementById('songGame').style.display = 'none';
+        } else if (mode === 'topik') {
+            document.getElementById('topikGame').style.display = 'none';
+        } else if (mode === 'vocab') {
+            document.getElementById('vocabGame').style.display = 'none';
+        }
+    }
+
+    // Attach Input Listeners
+    ['songInput', 'topikInput', 'vocabInput'].forEach(id => {
+        document.getElementById(id).addEventListener('input', checkTyping);
+    });
+
+    function checkTyping(e) {
+        const input = e.target;
+        let targetElementId = '';
+        if (currentMode === 'songs') targetElementId = 'songTarget';
+        else if (currentMode === 'topik') targetElementId = 'topikTarget';
+        else if (currentMode === 'vocab') targetElementId = 'vocabTarget';
+
+        const fullTargetText = document.getElementById(targetElementId).innerText;
+        
+        // For vocab, we only compare the Korean part (before space or parenthesis)
+        let cleanTarget = fullTargetText;
+        if (currentMode === 'vocab') {
+            const match = fullTargetText.match(/^([^\s(]+)/);
+            if (match) cleanTarget = match[0];
+        }
+
+        if (input.value === cleanTarget) {
+            input.classList.add('correct');
+            input.classList.remove('wrong');
+            // Short delay before next
+            setTimeout(() => {
+                input.value = '';
+                input.classList.remove('correct');
+                nextItem();
+            }, 400); 
+        } else {
+            input.classList.remove('correct');
+            if (input.value.length > 0) {
+                if (!cleanTarget.startsWith(input.value)) {
+                    input.classList.add('wrong');
+                } else {
+                    input.classList.remove('wrong');
+                }
+            } else {
+                input.classList.remove('wrong');
+            }
+        }
+    }
+
+    function playAudio(text) {
+        if (synth.speaking) synth.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ko-KR';
+        // Try to find a Korean voice
+        const koVoice = voices.find(v => v.lang.includes('ko'));
+        if (koVoice) utterance.voice = koVoice;
+        utterance.rate = 0.9; // Slightly slower for clarity
+        synth.speak(utterance);
+    }
+
+    function playCurrentAudio() {
+        if (currentText) {
+            let textToPlay = currentText;
+            if (currentMode === 'vocab') {
+                // Extract Korean part for audio
+                const match = currentText.match(/^([^\s(]+)/);
+                if (match) textToPlay = match[0];
+            }
+            playAudio(textToPlay);
+        }
+    }
+
+    function nextItem() {
+        if (currentMode === 'songs') {
+            currentIndex++;
+            if (currentIndex >= currentList.length) {
+                alert("🎉 Song Completed! Great job!");
+                currentIndex = 0;
+                document.getElementById('songGame').style.display = 'none';
+                document.getElementById('songSelect').value = "";
+                return;
+            }
+            loadSongLine();
+        } else if (currentMode === 'topik') {
+            nextTopikSentence();
+        } else if (currentMode === 'vocab') {
+            nextVocabWord();
+        }
+    }
+
+    // --- Song Functions ---
+    function loadSong() {
+        const songKey = document.getElementById('songSelect').value;
+        const gameDiv = document.getElementById('songGame');
+        const input = document.getElementById('songInput');
+        
+        if (!songKey) {
+            gameDiv.style.display = 'none';
+            input.disabled = true;
+            return;
+        }
+        currentList = songsData[songKey] || [];
+        if (currentList.length === 0) return;
+        
+        currentIndex = 0;
+        gameDiv.style.display = 'block';
+        input.disabled = false;
+        input.focus();
+        loadSongLine();
+    }
+
+    function loadSongLine() {
+        currentText = currentList[currentIndex];
+        document.getElementById('songTarget').innerText = currentText;
+        document.getElementById('songInput').value = '';
+        document.getElementById('songInput').focus();
+        document.getElementById('songProgress').innerText = `Line: ${currentIndex + 1} / ${currentList.length}`;
+        setTimeout(() => playAudio(currentText), 300);
+    }
+
+    // --- TOPIK Functions ---
+    function initTopik() {
+        document.getElementById('topikGame').style.display = 'block';
+        document.getElementById('topikInput').disabled = false;
+        currentIndex = -1;
+        nextTopikSentence();
+    }
+
+    function nextTopikSentence() {
+        if (topikSentences.length === 0) return;
+        currentIndex = (currentIndex + 1) % topikSentences.length;
+        currentText = topikSentences[currentIndex];
+        document.getElementById('topikTarget').innerText = currentText;
+        document.getElementById('topikInput').value = '';
+        document.getElementById('topikInput').focus();
+        document.getElementById('topikProgress').innerText = `Sentence: ${currentIndex + 1} / ${topikSentences.length}`;
+        setTimeout(() => playAudio(currentText), 300);
+    }
+
+    // --- Vocab Functions ---
+    function initVocab() {
+        document.getElementById('vocabGame').style.display = 'block';
+        document.getElementById('vocabInput').disabled = false;
+        currentIndex = -1;
+        nextVocabWord();
+    }
+
+    function nextVocabWord() {
+        if (vocabWords.length === 0) return;
+        currentIndex = (currentIndex + 1) % vocabWords.length;
+        const item = vocabWords[currentIndex];
+        currentText = `${item.ko} (${item.en})`; // Display format: Korean (English)
+        
+        document.getElementById('vocabMeaning').innerText = item.en;
+        document.getElementById('vocabTarget').innerText = item.ko; // Target to type is just Korean
+        document.getElementById('vocabInput').value = '';
+        document.getElementById('vocabInput').focus();
+        document.getElementById('vocabProgress').innerText = `Word: ${currentIndex + 1} / ${vocabWords.length}`;
+        
+        setTimeout(() => playAudio(item.ko), 300);
+    }
+
+    window.onload = function() {
+        loadVoices();
+        setTimeout(loadVoices, 500); // Ensure voices are loaded
+    };
+
+</script>
+
+</body>
+</html>
