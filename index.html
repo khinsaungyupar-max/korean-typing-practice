@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Korean Typing Trainer</title>
+
+<style>
+
+body{
+font-family:Arial;
+text-align:center;
+margin:40px;
+}
+
+button{
+font-size:18px;
+padding:10px 20px;
+margin:10px;
+}
+
+#sentence{
+font-size:28px;
+margin:30px;
+}
+
+input{
+font-size:24px;
+width:60%;
+padding:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Korean Typing Trainer</h1>
+
+<button onclick="loadSong()">Korean Song Typing</button>
+<button onclick="loadTopik()">TOPIK Sentence Typing</button>
+<button onclick="loadVocab()">Vocabulary Typing</button>
+
+<div id="sentence"></div>
+
+<input id="typing" placeholder="Type here">
+
+<script>
+
+let sentences=[]
+let index=0
+
+let synth=window.speechSynthesis
+
+let sentenceDiv=document.getElementById("sentence")
+let input=document.getElementById("typing")
+
+function speak(text){
+
+let speech=new SpeechSynthesisUtterance(text)
+speech.lang="ko-KR"
+synth.speak(speech)
+
+}
+
+function loadSong(){
+
+sentences=[
+"Breathe in 숨을 내쉬고",
+"두려움에 맞설 때",
+"괜찮아 다시 시작해"
+]
+
+startTyping()
+
+}
+
+function loadTopik(){
+
+sentences=[
+"오늘 회의는 오후 두 시에 시작합니다",
+"보고서를 오늘까지 제출해야 합니다",
+"고객에게 이메일을 보냈습니다"
+]
+
+startTyping()
+
+}
+
+function loadVocab(){
+
+sentences=[
+"회의",
+"보고서",
+"출근하다",
+"퇴근하다",
+"고객"
+]
+
+startTyping()
+
+}
+
+function startTyping(){
+
+index=0
+showSentence()
+
+}
+
+function showSentence(){
+
+sentenceDiv.innerText=sentences[index]
+
+speak(sentences[index])
+
+input.value=""
+
+}
+
+input.addEventListener("change",function(){
+
+if(input.value==sentences[index]){
+
+index++
+
+if(index<sentences.length){
+
+showSentence()
+
+}else{
+
+sentenceDiv.innerText="Finished!"
+
+}
+
+}
+
+})
+
+</script>
+
+</body>
+
+</html>
